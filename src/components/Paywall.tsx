@@ -10,6 +10,9 @@ import {
   type PriceTag,
   type ProductKey,
 } from "../billing/entitlement";
+import { isThemeFree } from "../billing/gate";
+import { BUILT_IN_THEMES } from "../themes";
+import { InteriorPreview } from "./InteriorPreview";
 
 /**
  * The screen in front of everything else.
@@ -52,6 +55,24 @@ const LABELS: Record<ProductKey, { title: string; period: string; detail: string
 const ORDER: ProductKey[] = ["lifetime", "yearly", "monthly"];
 
 /**
+ * What the money buys, in the cabin's own words.
+ *
+ * The screen used to describe the whole app, which was accurate while the whole app was
+ * locked and misleading the moment it was not. These are the paid half only, and they track
+ * src/billing/gate.ts — change one and change the other.
+ */
+const BENEFITS = [
+  `All ${BUILT_IN_THEMES.length} presets, set for a W205 cabin`,
+  "Gradient, breathe, strobe and auto effects",
+  "Your own cabins, saved and recalled in one tap",
+  "A daily schedule, and the preset cycle",
+  "Siri and CarPlay, phone left in your pocket",
+];
+
+/** The presets a free install does not have, shown in turn so the preview is doing something. */
+const SHOWCASE = BUILT_IN_THEMES.filter((theme) => !isThemeFree(theme.id));
+
+/**
  * "Your first week is free" rather than "Your first 1 week are free".
  *
  * The store decides the wording's subject: a 3-day trial comes back as "3 days free" and a
@@ -77,6 +98,15 @@ export function Paywall({ onUnlocked, onClose }: Props) {
   const [prices, setPrices] = useState<PriceTag[] | null>(null);
   const [busy, setBusy] = useState<ProductKey | "restore" | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setShown((prev) => (prev + 1) % SHOWCASE.length);
+    }, 2600);
+
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,14 +167,32 @@ export function Paywall({ onUnlocked, onClose }: Props) {
     }
   };
 
+  const showcase = SHOWCASE[shown] ?? BUILT_IN_THEMES[0];
   const ordered = (prices ?? []).slice().sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Elegant Ambient Pro</Text>
+
+      {/* The cabin itself, because a price for a lighting app means nothing without it. */}
+      <InteriorPreview
+        area1Color={showcase.area1.hex}
+        area2Color={showcase.area2.hex}
+        activeTarget="both"
+        hideLegend
+      />
+      <Text style={styles.caption}>{showcase.name}</Text>
+
+      <View style={styles.benefits}>
+        {BENEFITS.map((line) => (
+          <Text key={line} style={styles.benefit}>
+            ·  {line}
+          </Text>
+        ))}
+      </View>
+
       <Text style={styles.body}>
-        Control the ambient lighting in your cabin: presets for both zones, the colour wheel,
-        brightness, the daily schedule and automatic preset cycling.
+        Connecting, colour, brightness, power and four presets stay free.
       </Text>
 
       {prices === null ? (
@@ -232,6 +280,21 @@ const styles = StyleSheet.create({
     color: "#A9B7D6",
     fontSize: 14,
     lineHeight: 20,
+  },
+  caption: {
+    color: "#DCE5F8",
+    fontSize: 13,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  benefits: {
+    gap: 6,
+  },
+  /** Well under the price's size: 3.1.2(c) wants the charge to be the loudest thing here. */
+  benefit: {
+    color: "#C6D2EC",
+    fontSize: 14,
+    lineHeight: 19,
   },
   spinner: {
     marginVertical: 24,

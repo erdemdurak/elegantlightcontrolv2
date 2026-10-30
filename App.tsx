@@ -54,6 +54,7 @@ import {
 import {
   consumeSiriCommand,
   onCarPlayCommand,
+  publishEntitlement,
   publishPresets,
   type SiriCommand,
 } from "./src/ble/siriCommands";
@@ -71,6 +72,7 @@ import {
   startPurchaseListeners,
   type Entitlement,
 } from "./src/billing/entitlement";
+import { FREE_MODES, FREE_THEME_IDS, isModeFree, isThemeFree } from "./src/billing/gate";
 import { InteriorPreview } from "./src/components/InteriorPreview";
 import {
   BUILT_IN_THEMES,
@@ -141,7 +143,7 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
   );
 }
 
-const BUILD_LABEL = "v2 · lenze-v102 · week-trial";
+const BUILD_LABEL = "v2 · lenze-v103 · freemium";
 
 /**
  * Protocol Sweep, Area Sweep, Command Lab and Diagnostics are identification tools — they were
@@ -665,6 +667,25 @@ export default function App() {
 
   const activeSettings = activeTarget === "area2" ? area2 : area1;
 
+  /**
+   * A free install keeps a working cabin — connect, power, colour, brightness and the four
+   * presets in FREE_THEME_IDS. Everything that animates or runs on its own is paid.
+   *
+   * Locked controls stay visible and still respond: tapping one opens the plans rather than
+   * doing nothing. A control that looks live and then ignores you reads as a bug.
+   */
+  const locked = !(entitlement?.unlocked ?? false);
+
+  /** True when the tap was taken to the plans instead of being carried out. */
+  const sentToPlans = (isFree: boolean): boolean => {
+    if (!locked || isFree) {
+      return false;
+    }
+
+    setShowPlans(true);
+    return true;
+  };
+
   const currentColor = useMemo(
     () => hsvToHex(activeSettings.hue, activeSettings.saturation, activeSettings.value ?? 100),
     [activeSettings.hue, activeSettings.saturation, activeSettings.value],
@@ -787,6 +808,10 @@ export default function App() {
   };
 
   const handleApplyTheme = (theme: Theme) => {
+    if (sentToPlans(isThemeFree(theme.id))) {
+      return;
+    }
+
     // Whatever the cycle was fading towards, this supersedes it.
     if (fadeCancelRef.current) {
       fadeCancelRef.current.cancelled = true;
@@ -810,6 +835,10 @@ export default function App() {
    * also stops a later write to the other area sending `static` and cancelling it.
    */
   const handleSelectMode = (mode: AmbientMode) => {
+    if (sentToPlans(isModeFree(mode))) {
+      return;
+    }
+
     if (mode === "breathe") {
       applyPair(normalizeLight({ ...area1, mode }), normalizeLight({ ...area2, mode }), "breathe");
       return;
@@ -947,6 +976,12 @@ export default function App() {
 
       if (command.type === "mode") {
         const mode = command.value as LightSettings["mode"];
+        // The intent is gated natively too, so this only catches a command parked before a
+        // subscription lapsed.
+        if (sentToPlans(isModeFree(mode))) {
+          return;
+        }
+
         const target = command.area;
         const next1 = normalizeLight({ ...area1, mode });
         const next2 = normalizeLight({ ...area2, mode });
@@ -1001,9 +1036,31 @@ export default function App() {
       void getBle().sendArea(command.area, next);
       setStatusMessage(`Siri: ${normalizeHex(command.value)} on ${command.area}.`);
     },
+    // `locked` is in here so a purchase made while the app is open reaches the Siri path too;
+    // without it this closure would keep sending the buyer to the plans for the rest of the
+    // session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [device, area1, area2, getBle],
+    [device, area1, area2, getBle, locked],
   );
+
+  /**
+   * Tell the native side what this install owns.
+   *
+   * Siri and CarPlay apply presets through AmbientBle without waking JS, so they cannot ask
+   * the React tree. Published on every change, including the first resolve, because the free
+   * lists only reach Swift this way — see src/billing/gate.ts.
+   */
+  useEffect(() => {
+    if (!entitlement) {
+      return;
+    }
+
+    publishEntitlement({
+      unlocked: entitlement.unlocked,
+      freeThemes: FREE_THEME_IDS,
+      freeModes: FREE_MODES,
+    });
+  }, [entitlement]);
 
   // Keep the CarPlay screen's tiles in step with the presets defined here.
   useEffect(() => {
@@ -1365,6 +1422,10 @@ export default function App() {
    * with the colour — the pair only looks right in the car as a whole.
    */
   const handleSaveCustomPreset = () => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     const name = customName.trim() || `Custom ${customPresets.length + 1}`;
 
     setCustomPresets((prev) => [
@@ -1376,6 +1437,10 @@ export default function App() {
   };
 
   const handleApplyCustomPreset = (preset: CustomPreset) => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     // Not a built-in, so nothing in the preset grid should look selected.
     setActiveThemeId(null);
     applyPair(normalizeLight(preset.area1), normalizeLight(preset.area2), preset.name);
@@ -1402,6 +1467,10 @@ export default function App() {
   };
 
   const handleToggleSchedule = () => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     setAutoDayNight((prev) => {
       if (!prev) {
         setRotateMinutes(null);
@@ -1412,6 +1481,10 @@ export default function App() {
   };
 
   const handleToggleCycle = () => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     setRotateMinutes((prev) => {
       if (prev) {
         setCycleAnchorAt(null);
@@ -1425,6 +1498,10 @@ export default function App() {
   };
 
   const handleToggleCyclePreset = (id: string) => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     setCycleThemeIds((prev) => {
       if (prev.includes(id)) {
         return prev.filter((entry) => entry !== id);
@@ -1970,6 +2047,10 @@ export default function App() {
   const currentZoneStep = zoneIndex >= 0 ? zonePlan[zoneIndex] : null;
 
   const updateSlot = (id: string, patch: Partial<ScheduleSlot>) => {
+    if (sentToPlans(false)) {
+      return;
+    }
+
     setSchedule((current) => current.map((slot) => (slot.id === id ? { ...slot, ...patch } : slot)));
   };
 
@@ -2061,6 +2142,17 @@ export default function App() {
    *
    * Both instances share `pickerActive`, which is correct — only one can be under a finger.
    */
+  /**
+   * The upgrade line a fully-paid card carries, rendered as its own sibling above the card so
+   * the card itself can be dimmed without dimming this too.
+   */
+  const renderLockNotice = (what: string) => (
+    <Pressable style={styles.lockNotice} onPress={() => setShowPlans(true)}>
+      <Text style={styles.lockNoticeText}>{what}</Text>
+      <Text style={styles.lockNoticeAction}>See plans ›</Text>
+    </Pressable>
+  );
+
   const renderColorWheel = () => (
     <>
       <View
@@ -2143,7 +2235,10 @@ export default function App() {
     return <SafeAreaView style={styles.safeArea} />;
   }
 
-  if (!entitlement.unlocked || showPlans) {
+  // The app used to stop here whenever it was locked. It no longer does: a free install gets
+  // a working cabin, and the paywall is somewhere the locked controls send you. Always
+  // dismissable now, because there is always something behind it.
+  if (showPlans) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" />
@@ -2152,9 +2247,7 @@ export default function App() {
             setEntitlement(next);
             setShowPlans(false);
           }}
-          // Dismissable only when the app is already unlocked; otherwise there is nothing
-          // behind the paywall to go back to.
-          onClose={entitlement.unlocked ? () => setShowPlans(false) : undefined}
+          onClose={() => setShowPlans(false)}
         />
       </SafeAreaView>
     );
@@ -2557,11 +2650,16 @@ export default function App() {
           <View style={styles.grid}>
             {BUILT_IN_THEMES.map((theme) => {
               const selected = activeThemeId === theme.id;
+              const paid = locked && !isThemeFree(theme.id);
 
               return (
                 <Pressable
                   key={theme.id}
-                  style={[styles.themeChip, selected ? styles.themeChipActive : null]}
+                  style={[
+                    styles.themeChip,
+                    selected ? styles.themeChipActive : null,
+                    paid ? styles.themeChipLocked : null,
+                  ]}
                   onPress={() => handleApplyTheme(theme)}
                 >
                   <View style={styles.themeSwatch}>
@@ -2585,6 +2683,13 @@ export default function App() {
             {BUILT_IN_THEMES.find((theme) => theme.id === activeThemeId)?.hint ??
               "Each preset sets both areas at once. Left half of the chip is the door lines, right half the vents."}
           </Text>
+
+          {locked ? (
+            <Text style={styles.helperText}>
+              {FREE_THEME_IDS.length} presets are yours to keep. A subscription opens the other{" "}
+              {BUILT_IN_THEMES.length - FREE_THEME_IDS.length}.
+            </Text>
+          ) : null}
         </View>
         ) : null}
 
@@ -2701,15 +2806,23 @@ export default function App() {
             computed on the phone, so they use your colours but need the app running.
           </Text>
           <View style={styles.row}>
-            {modeOptions.map((mode) => (
-              <Pressable
-                key={mode}
-                style={[styles.modeButton, activeSettings.mode === mode ? styles.modeActive : null]}
-                onPress={() => handleSelectMode(mode)}
-              >
-                <Text style={styles.modeText}>{modeLabels[mode]}</Text>
-              </Pressable>
-            ))}
+            {modeOptions.map((mode) => {
+              const paid = locked && !isModeFree(mode);
+
+              return (
+                <Pressable
+                  key={mode}
+                  style={[
+                    styles.modeButton,
+                    activeSettings.mode === mode ? styles.modeActive : null,
+                    paid ? styles.themeChipLocked : null,
+                  ]}
+                  onPress={() => handleSelectMode(mode)}
+                >
+                  <Text style={styles.modeText}>{modeLabels[mode]}</Text>
+                </Pressable>
+              );
+            })}
           </View>
 
           {activeSettings.mode === "gradient" ? (
@@ -2762,8 +2875,12 @@ export default function App() {
         </View>
         ) : null}
 
+        {tab === "schedule" && locked
+          ? renderLockNotice("Set the cabin by the hour")
+          : null}
+
         {tab === "schedule" ? (
-        <View style={styles.card}>
+        <View style={[styles.card, locked ? styles.cardLocked : null]}>
           <Text style={styles.sectionTitle}>Schedule</Text>
           <Text style={styles.helperText}>
             Three intervals. Each stores both areas in full — colour, brightness and mode — and
@@ -2791,8 +2908,12 @@ export default function App() {
         </View>
         ) : null}
 
+        {tab === "schedule" && locked
+          ? renderLockNotice("Fade through presets on a timer")
+          : null}
+
         {tab === "schedule" ? (
-        <View style={styles.card}>
+        <View style={[styles.card, locked ? styles.cardLocked : null]}>
           <Text style={styles.sectionTitle}>Preset Cycle</Text>
           <Text style={styles.helperText}>
             Step through a handful of presets on a timer, fading from one to the next over
@@ -2845,6 +2966,10 @@ export default function App() {
             minimumTrackTintColor="#45f0b6"
             maximumTrackTintColor="#425461"
             onSlidingComplete={(value) => {
+              if (sentToPlans(false)) {
+                return;
+              }
+
               const next = ROTATE_STEPS[Math.round(value)];
               setRotateMinutes(next);
               setCycleAnchorAt(next ? Date.now() : null);
@@ -2872,8 +2997,12 @@ export default function App() {
         </View>
         ) : null}
 
+        {tab === "presets" && locked
+          ? renderLockNotice("Save cabins of your own")
+          : null}
+
         {tab === "presets" ? (
-        <View style={styles.card}>
+        <View style={[styles.card, locked ? styles.cardLocked : null]}>
           <Text style={styles.sectionTitle}>Custom Presets</Text>
           <Text style={styles.helperText}>
             Build a cabin here — tap an area, pick its colour — then name it and save. It stores
@@ -2984,7 +3113,9 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Subscription</Text>
           <Text style={styles.helperText}>
-            {entitlement.source === "legacy"
+            {locked
+              ? "Free as it stands: the cabin, colour, brightness, power and four presets. A subscription adds the other twelve presets, the effect modes, your own saved cabins, the schedule, the cycle, Siri and CarPlay."
+              : entitlement.source === "legacy"
               ? "You have the full app for free — it was yours before subscriptions existed, and it stays that way."
               : entitlement.source === "cache"
                 ? "Active. The store could not be reached just now, so this is the last answer it gave."
@@ -2999,7 +3130,7 @@ export default function App() {
             </Pressable>
             <Pressable style={styles.modeButton} onPress={() => setShowPlans(true)}>
               <Text style={styles.modeText}>
-                {entitlement.source === "legacy" ? "See Plans" : "Plans"}
+                {locked || entitlement.source === "legacy" ? "See Plans" : "Plans"}
               </Text>
             </Pressable>
             <Pressable style={styles.modeButton} onPress={() => void Linking.openURL(MANAGE_URL)}>
@@ -3021,6 +3152,13 @@ export default function App() {
           <Pressable onPress={() => setShowVoice((prev) => !prev)}>
             <Text style={styles.sectionTitle}>Voice Commands {showVoice ? "▾" : "▸"}</Text>
           </Pressable>
+
+          {locked ? (
+            <Text style={styles.helperText}>
+              Siri and CarPlay carry the four free presets, power, colour and brightness. The
+              rest ask for a subscription when spoken.
+            </Text>
+          ) : null}
 
           {showVoice ? (
             <>
@@ -3272,6 +3410,32 @@ const styles = StyleSheet.create({
     backgroundColor: "#1C2440",
     padding: 14,
     gap: 10,
+  },
+  /** A card whose whole point is paid. Dimmed, not disabled: its controls lead to the plans. */
+  cardLocked: {
+    opacity: 0.55,
+  },
+  lockNotice: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "#3E5AA8",
+    backgroundColor: "#222E52",
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  lockNoticeText: {
+    color: "#D6E0FF",
+    flex: 1,
+    fontSize: 13,
+  },
+  lockNoticeAction: {
+    color: "#8FB4FF",
+    fontWeight: "700",
+    fontSize: 13,
   },
   sectionTitle: {
     color: "#E8EEFF",
@@ -3552,6 +3716,11 @@ const styles = StyleSheet.create({
   /** Greyed while the cap is reached, so it is obvious why tapping does nothing. */
   themeChipDisabled: {
     opacity: 0.35,
+  },
+  /** Still legible, still tappable — it opens the plans rather than doing nothing. */
+  themeChipLocked: {
+    opacity: 0.5,
+    borderStyle: "dashed",
   },
   themeChipActive: {
     borderColor: "#FFFFFF",

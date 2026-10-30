@@ -89,7 +89,14 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
    overflow moves onto a second screen behind a "More presets" row instead.
    */
   private func makePresetsTemplate() -> CPListTemplate {
-    let rows = Self.loadPresets().map { Self.presetRow($0) }
+    // A free install sees only the presets it owns, plus one row saying how many it does not.
+    // Built once when the scene connects, so a purchase made mid-drive shows up on the next
+    // CarPlay connect rather than immediately — the phone is where that purchase happens, and
+    // rebuilding the template from a push would mean watching the entitlement from here.
+    let all = Self.loadPresets()
+    let owned = all.filter { Entitlement.allowsPreset($0.id) }
+    let locked = all.count - owned.count
+    let rows = owned.map { Self.presetRow($0) } + (locked > 0 ? [Self.lockedRow(locked)] : [])
     let cap = CPListTemplate.maximumItemCount
 
     guard rows.count > cap else {
@@ -120,6 +127,15 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     return CPListTemplate(
       title: "Presets",
       sections: [CPListSection(items: head + [more], header: nil, sectionIndexTitle: nil)]
+    )
+  }
+
+  /// No handler, so it does nothing when tapped: the plans are on the phone and CarPlay has
+  /// no way to show them.
+  private static func lockedRow(_ count: Int) -> CPListItem {
+    CPListItem(
+      text: "\(count) more with a subscription",
+      detailText: "Open Elegant Light on your phone"
     )
   }
 
@@ -260,6 +276,12 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
    twice. See `isSuppressed` there.
    */
   private static func dispatch(_ payload: [String: String]) {
+    // Backstop. The locked presets have no row of their own, but a stale template left over
+    // from before a subscription lapsed would still carry their handlers.
+    if payload["type"] == "preset", let id = payload["value"], !Entitlement.allowsPreset(id) {
+      return
+    }
+
     applyNatively(payload)
 
     PendingCommand.write(payload)

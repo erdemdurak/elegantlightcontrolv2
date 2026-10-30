@@ -33,6 +33,67 @@ enum PendingCommand {
   }
 }
 
+/**
+ The free/paid split, as published by JS.
+
+ Siri and CarPlay both reach the controller through `AmbientBle` with no JS runtime alive, so
+ neither can ask the React tree whether this install has paid. `publishEntitlement` parks the
+ answer — and the free lists with it — in UserDefaults every time the entitlement resolves.
+
+ The lists come across rather than being written here twice: src/billing/gate.ts owns the
+ split, and a Swift copy of it would diverge the first time it changed.
+ */
+enum Entitlement {
+  static let key = "entitlement"
+
+  private static var stored: [String: Any]? {
+    guard
+      let json = UserDefaults.standard.string(forKey: key),
+      let data = json.data(using: .utf8),
+      let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    else {
+      return nil
+    }
+
+    return dict
+  }
+
+  /**
+   Nothing published yet means JS has not run since this build was installed — which is exactly
+   where an existing subscriber starts. Open in that case: a paying customer locked out of Siri
+   on the first drive after an update is a far worse outcome than one free install getting a
+   preset it should not have, and the next launch corrects it.
+   */
+  static var isUnlocked: Bool {
+    (stored?["unlocked"] as? Bool) ?? true
+  }
+
+  static func allowsPreset(_ id: String) -> Bool {
+    if isUnlocked {
+      return true
+    }
+
+    return (stored?["freeThemes"] as? [String] ?? []).contains(id)
+  }
+
+  static func allowsMode(_ mode: String) -> Bool {
+    if isUnlocked {
+      return true
+    }
+
+    return (stored?["freeModes"] as? [String] ?? []).contains(mode)
+  }
+}
+
+/// Spoken back by Siri when a free install asks for something it has not paid for. Thrown
+/// rather than returned as a dialog so the intents keep their plain `some IntentResult`.
+@available(iOS 16.0, *)
+struct SubscriptionRequiredError: Error, CustomLocalizedStringResourceConvertible {
+  var localizedStringResource: LocalizedStringResource {
+    "That one needs a subscription. Open Elegant Light to see the plans."
+  }
+}
+
 @available(iOS 16.0, *)
 enum LightAreaOption: String, AppEnum {
   case doors
@@ -256,6 +317,10 @@ struct ApplyLightPresetIntent: AppIntent {
   var preset: LightPresetOption
 
   func perform() async throws -> some IntentResult {
+    guard Entitlement.allowsPreset(preset.rawValue) else {
+      throw SubscriptionRequiredError()
+    }
+
     PendingCommand.write(["type": "preset", "value": preset.rawValue])
     return .result()
   }
@@ -328,6 +393,10 @@ struct SetLightModeIntent: AppIntent {
   var area: LightAreaOption
 
   func perform() async throws -> some IntentResult {
+    guard Entitlement.allowsMode(mode.rawValue) else {
+      throw SubscriptionRequiredError()
+    }
+
     PendingCommand.write(["type": "mode", "value": mode.rawValue, "area": area.target])
     return .result()
   }

@@ -128,6 +128,14 @@ everything. The generic `FFB0` service is the real one.
   Consequence: effects only run while the app is foregrounded.
 - **Brightness is a separate command.** Never bake brightness into the RGB *and* send a
   brightness value — that dims twice.
+- **The free/paid split lives in `src/billing/gate.ts`, nowhere else.** The whole app used to
+  sit behind the paywall; since 1.8 a free install keeps connect, power, colour, brightness and
+  four presets, and pays for the other twelve, the effect modes, saved cabins, the schedule, the
+  cycle, Siri and CarPlay. Locked controls stay visible and open the plans when tapped rather
+  than doing nothing. The lists are published to UserDefaults (`entitlement`) because CarPlay and
+  Siri write to the controller with no JS runtime alive and would otherwise be an open back door;
+  an absent key means *unlocked*, so an existing subscriber is never locked out before JS first
+  runs.
 - **Bump `BUILD_LABEL` in `App.tsx` on every build.** It renders under the connection
   status and in Diagnostics. Version confusion has already invalidated one round of testing.
 

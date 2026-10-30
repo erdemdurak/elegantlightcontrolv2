@@ -47,6 +47,14 @@ RCT_EXPORT_METHOD(publishPresets : (NSString *)json)
   [[NSUserDefaults standardUserDefaults] setObject:json forKey:@"carPlayPresets"];
 }
 
+// The free/paid split lives in src/billing/gate.ts. CarPlay and Siri write to the controller
+// without waking JS, so they need their own copy of the answer — published here rather than
+// hardcoded in Swift, where it would quietly diverge the next time the split changes.
+RCT_EXPORT_METHOD(publishEntitlement : (NSString *)json)
+{
+  [[NSUserDefaults standardUserDefaults] setObject:json forKey:@"entitlement"];
+}
+
 - (void)handleCommand:(NSNotification *)note
 {
   // The payload is sent along, but JS reads UserDefaults anyway — that path is shared with

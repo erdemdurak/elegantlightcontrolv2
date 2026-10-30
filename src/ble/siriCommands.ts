@@ -80,3 +80,22 @@ export function publishPresets(
   const native = NativeModules.CarPlayBridge as { publishPresets?(json: string): void } | undefined;
   native?.publishPresets?.(JSON.stringify(presets));
 }
+
+/**
+ * Mirror the entitlement, and the free lists, to the native side.
+ *
+ * CarPlay rows and Siri intents reach the controller through `AmbientBle` without waking JS,
+ * so gating them in the React tree alone would leave the car screen and voice control wide
+ * open to a free install. The lists travel with the flag so Swift never holds its own copy of
+ * the split — see src/billing/gate.ts.
+ */
+export function publishEntitlement(value: {
+  unlocked: boolean;
+  freeThemes: string[];
+  freeModes: string[];
+}): void {
+  const native = NativeModules.CarPlayBridge as
+    | { publishEntitlement?(json: string): void }
+    | undefined;
+  native?.publishEntitlement?.(JSON.stringify(value));
+}
