@@ -62,7 +62,7 @@ const ORDER: ProductKey[] = ["lifetime", "yearly", "monthly"];
  * src/billing/gate.ts — change one and change the other.
  */
 const BENEFITS = [
-  `All ${BUILT_IN_THEMES.length} presets, set for a W205 cabin`,
+  `All ${BUILT_IN_THEMES.length} presets, set for a cabin`,
   "Gradient, breathe, strobe and auto effects",
   "Your own cabins, saved and recalled in one tap",
   "A daily schedule, and the preset cycle",
