@@ -143,7 +143,7 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
   );
 }
 
-const BUILD_LABEL = "v2 · lenze-v103 · freemium";
+const BUILD_LABEL = "v2 · lenze-v103 · 1.9-dev";
 
 /**
  * Protocol Sweep, Area Sweep, Command Lab and Diagnostics are identification tools — they were
@@ -164,7 +164,7 @@ const DEV_TOOLS_TAPS = 7;
  * dilution bug that made the previous palette look washed.
  *
  * Two pairs given in the list were exact duplicates (orange 2 / orange 3, orange / red 2) and
- * are stored once: the grid keys swatches by colour, so a repeat would collide.
+ * are stored once: the grid keys swatches by color, so a repeat would collide.
  */
 const presetColors = [
   "#FF0000", // red
@@ -252,10 +252,10 @@ const DEFAULT_CYCLE_MINUTES = 3;
 
 const MAX_GRADIENT_COLORS = 6;
 
-/** Colour wheel is square and must be a concrete size — see styles.wheelBox. */
+/** Color wheel is square and must be a concrete size — see styles.wheelBox. */
 /**
  * Deliberately narrower than the card. Touching the wheel has to disable scrolling, or a
- * vertical drag would pick a colour and scroll the page at once — so at full width the wheel
+ * vertical drag would pick a color and scroll the page at once — so at full width the wheel
  * became a dead zone the page could not be scrolled through. The gutters either side belong
  * to the ScrollView and always scroll. Losing some radius costs little now that the outer
  * band of the wheel snaps to full saturation.
@@ -304,7 +304,7 @@ function isPhoneDrivenMode(settings: LightSettings): boolean {
 
 const defaultPalette = ["#3B82F6", "#E84393", "#FF6A00", "#00B894"];
 
-/** The read-only half of the swatch grid. Saved colours are checked against it. */
+/** The read-only half of the swatch grid. Saved colors are checked against it. */
 const builtInColors = new Set(presetColors.map((color) => color.toUpperCase()));
 
 function clamp(value: number, min: number, max: number): number {
@@ -445,9 +445,9 @@ export default function App() {
   const [hexInput, setHexInput] = useState("7E 00 05 03 FF 00 00 00 EF");
   const [hexTargetIndex, setHexTargetIndex] = useState(0);
   const [labCommandIndex, setLabCommandIndex] = useState(-1);
-  /** True while a finger is on the colour wheel, so the ScrollView stops stealing the drag. */
+  /** True while a finger is on the color wheel, so the ScrollView stops stealing the drag. */
   const [pickerActive, setPickerActive] = useState(false);
-  /** Colour the wheel started the current drag from — see the picker's `color` prop. */
+  /** Color the wheel started the current drag from — see the picker's `color` prop. */
   const wheelSeedRef = useRef("#000000");
   /** True only between touch-down and touch-up on the wheel — see handleDragColor. */
   const draggingRef = useRef(false);
@@ -587,7 +587,7 @@ export default function App() {
     void load();
   }, [getBle]);
 
-  // Persist, debounced so dragging the colour wheel does not hammer storage.
+  // Persist, debounced so dragging the color wheel does not hammer storage.
   useEffect(() => {
     if (!hydrated) {
       return;
@@ -668,7 +668,7 @@ export default function App() {
   const activeSettings = activeTarget === "area2" ? area2 : area1;
 
   /**
-   * A free install keeps a working cabin — connect, power, colour, brightness and the four
+   * A free install keeps a working cabin — connect, power, color, brightness and the four
    * presets in FREE_THEME_IDS. Everything that animates or runs on its own is paid.
    *
    * Locked controls stay visible and still respond: tapping one opens the plans rather than
@@ -702,7 +702,7 @@ export default function App() {
 
   const canAddressAreas = Boolean(lockedProfile?.zoneVariantId);
 
-  // Both halves share one grid keyed by colour, so a saved copy of a built-in would collide.
+  // Both halves share one grid keyed by color, so a saved copy of a built-in would collide.
   const customPalette = useMemo(
     () => savedPalette.filter((color) => !builtInColors.has(normalizeHex(color))),
     [savedPalette],
@@ -712,7 +712,7 @@ export default function App() {
    * `withGradient` must be set only when the edit *is* to the gradient list.
    *
    * Targeting Both used to copy the whole settings object onto both areas, gradient stops
-   * included — so changing a colour or brightness while on Both silently replaced each area's
+   * included — so changing a color or brightness while on Both silently replaced each area's
    * saved gradient with the other's, and switching target then showed an empty list. Each area
    * now keeps its own stops unless they are what changed.
    */
@@ -782,14 +782,14 @@ export default function App() {
       try {
         setIsBusy(true);
         // A frame carries both halves, so the protocol layer needs the new pair in hand
-        // before either send — otherwise the first write ships the old other-half colour.
+        // before either send — otherwise the first write ships the old other-half color.
         getBle().seedAreaColors(next1, next2);
 
         if (canAddressAreas) {
           await getBle().sendArea("area1", next1);
           await getBle().sendArea("area2", next2);
         } else {
-          // Broadcasting twice would just leave Area 2's colour on everything. The doors
+          // Broadcasting twice would just leave Area 2's color on everything. The doors
           // are the larger surface, so they win the fallback.
           await getBle().sendArea("both", next1);
         }
@@ -797,7 +797,7 @@ export default function App() {
         setStatusMessage(
           canAddressAreas
             ? `Applied ${what}.`
-            : `Applied ${what} — both strips show the Area 1 colour until area addressing is found.`,
+            : `Applied ${what} — both strips show the Area 1 color until area addressing is found.`,
         );
       } catch (error) {
         setStatusMessage(`Send failed: ${getErrorMessage(error)}`);
@@ -818,7 +818,7 @@ export default function App() {
     }
 
     setActiveThemeId(theme.id);
-    // A preset sets colour, brightness and mode — never the gradient stops. Those are a
+    // A preset sets color, brightness and mode — never the gradient stops. Those are a
     // separate thing the user built by hand, and overwriting them meant a round trip through
     // any preset silently emptied the list.
     applyPair(
@@ -861,7 +861,7 @@ export default function App() {
     applyAndSend({ ...activeSettings, mode });
   };
 
-  /** Mirrors a preset across the cabin — vents get the doors' colour and vice versa. */
+  /** Mirrors a preset across the cabin — vents get the doors' color and vice versa. */
   const handleSwapAreas = () => {
     setActiveThemeId(null);
     applyPair(area2, area1, "Swapped areas");
@@ -872,12 +872,12 @@ export default function App() {
     const existing = activeSettings.gradientColors;
 
     if (existing.includes(next)) {
-      setStatusMessage("That colour is already in the gradient.");
+      setStatusMessage("That color is already in the gradient.");
       return;
     }
 
     if (existing.length >= MAX_GRADIENT_COLORS) {
-      setStatusMessage(`A gradient holds up to ${MAX_GRADIENT_COLORS} colours.`);
+      setStatusMessage(`A gradient holds up to ${MAX_GRADIENT_COLORS} colors.`);
       return;
     }
 
@@ -895,7 +895,7 @@ export default function App() {
     );
   };
 
-  // The animation loop reads settings through a ref so that changing a colour mid-effect
+  // The animation loop reads settings through a ref so that changing a color mid-effect
   // does not tear down and restart the loop.
   const activeThemeIdRef = useRef(activeThemeId);
   activeThemeIdRef.current = activeThemeId;
@@ -907,7 +907,7 @@ export default function App() {
   const deviceRef = useRef<Device | null>(null);
   deviceRef.current = device;
 
-  // Mirror the live colours into the protocol layer on every change, so a single-area send
+  // Mirror the live colors into the protocol layer on every change, so a single-area send
   // always fills the other half with the truth rather than a stale default.
   useEffect(() => {
     getBle().seedAreaColors(area1, area2);
@@ -1288,9 +1288,9 @@ export default function App() {
   /**
    * Walk the strips from what they are showing now to the next preset, rather than cutting.
    *
-   * Only the colour is faded. Brightness is a separate command on this protocol — sending it
+   * Only the color is faded. Brightness is a separate command on this protocol — sending it
    * every frame would double the write rate for something almost nothing changes, since every
-   * preset but Cobalt shares 85/70 — so the final `handleApplyTheme` sets colour, brightness
+   * preset but Cobalt shares 85/70 — so the final `handleApplyTheme` sets color, brightness
    * and mode exactly at the end.
    *
    * A phone-driven mode is already writing a frame every 110-190ms from the animation loop.
@@ -1342,7 +1342,7 @@ export default function App() {
       }
 
       if (!token.cancelled) {
-        // Land on the preset itself, so colour, brightness and mode are exact rather than
+        // Land on the preset itself, so color, brightness and mode are exact rather than
         // wherever the interpolation happened to stop.
         handleApplyTheme(theme);
       }
@@ -1395,7 +1395,7 @@ export default function App() {
   };
 
   // Catch up whenever the app is alive again: on foreground, and on connecting to the
-  // controller, which is the moment a cabin full of stale colour is about to be visible.
+  // controller, which is the moment a cabin full of stale color is about to be visible.
   useEffect(() => {
     if (!device || !rotateMinutes) {
       return;
@@ -1419,7 +1419,7 @@ export default function App() {
    * Keep the cabin exactly as it stands.
    *
    * Both areas are stored in full rather than two hex values, so brightness and mode come back
-   * with the colour — the pair only looks right in the car as a whole.
+   * with the color — the pair only looks right in the car as a whole.
    */
   const handleSaveCustomPreset = () => {
     if (sentToPlans(false)) {
@@ -1527,7 +1527,7 @@ export default function App() {
    * The tick goes through a ref because the interval is created once and would otherwise keep
    * calling the closure from the render that made it. That closure captured `canAddressAreas`,
    * which is false until the profile locks in — so rotation could spend its whole life
-   * broadcasting Area 1's colour to both strips instead of addressing them separately.
+   * broadcasting Area 1's color to both strips instead of addressing them separately.
    */
   useEffect(() => {
     if (!device || !rotateMinutes) {
@@ -1540,7 +1540,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [device, rotateMinutes]);
 
-  // Restart the loop only when something structural changes, not on every colour tweak.
+  // Restart the loop only when something structural changes, not on every color tweak.
   const animationKey = [
     isPhoneDrivenMode(area1) ? `1:${area1.mode}:${area1.gradientColors.length}` : "",
     isPhoneDrivenMode(area2) ? `2:${area2.mode}:${area2.gradientColors.length}` : "",
@@ -1991,7 +1991,7 @@ export default function App() {
 
   const handleSelectColor = (hex: string) => {
     const hsv = hexToHsv(hex);
-    // Carry v through as well. Dropping it made every picked colour render at full value,
+    // Carry v through as well. Dropping it made every picked color render at full value,
     // so dark shades came back washed out.
     applyAndSend({ ...activeSettings, hue: hsv.h, saturation: hsv.s, value: hsv.v });
   };
@@ -2035,7 +2035,7 @@ export default function App() {
     const next = normalizeHex(currentColor);
 
     if (builtInColors.has(next)) {
-      setStatusMessage(`${next} is already a built-in colour.`);
+      setStatusMessage(`${next} is already a built-in color.`);
       return;
     }
 
@@ -2186,7 +2186,7 @@ export default function App() {
         <ColorPicker
           style={{ width: WHEEL_SIZE, height: WHEEL_SIZE }}
           // Frozen mid-drag. The picker animates its thumb back to this prop whenever
-          // it changes, so feeding the live drag colour in here would have it fighting
+          // it changes, so feeding the live drag color in here would have it fighting
           // the finger. It resumes tracking state the moment the touch ends.
           color={pickerActive ? wheelSeedRef.current : currentColor}
           onColorChange={handleDragColor}
@@ -2255,7 +2255,7 @@ export default function App() {
 
   return (
     <>
-      {/* Two safe areas so the home-indicator strip can take the bar's colour while the
+      {/* Two safe areas so the home-indicator strip can take the bar's color while the
           status-bar strip keeps the page's. One SafeAreaView can only paint both the same. */}
       <SafeAreaView style={styles.safeAreaTop} />
       <SafeAreaView style={styles.safeArea}>
@@ -2451,7 +2451,7 @@ export default function App() {
             <Text style={styles.sectionTitle}>Area Sweep</Text>
             <Text style={styles.helperText}>
               Finds how your controller addresses each strip separately. Each step drives
-              Area 1 RED and Area 2 BLUE. When the two areas show different colours,
+              Area 1 RED and Area 2 BLUE. When the two areas show different colors,
               press “This One Worked”.
             </Text>
 
@@ -2768,7 +2768,7 @@ export default function App() {
             {renderColorWheel()}
 
             {/* The wheel is nearly a full screen tall, so the preview at the top of Presets
-                has long since scrolled away by the time a colour is being picked. This one
+                has long since scrolled away by the time a color is being picked. This one
                 rides with the wheel, below it, where a thumb on the wheel cannot cover it. */}
             <InteriorPreview
               area1Color={area1Color}
@@ -2792,18 +2792,18 @@ export default function App() {
           ) : null}
           <View style={styles.row}>
             <Pressable style={styles.actionButton} onPress={handleSavePaletteColor}>
-              <Text style={styles.actionText}>+ Save Current Colour</Text>
+              <Text style={styles.actionText}>+ Save Current Color</Text>
             </Pressable>
           </View>
           <Text style={styles.helperText}>
-            Built-in colours above the line, yours below. Long-press one of yours to remove it.
+            Built-in colors above the line, yours below. Long-press one of yours to remove it.
           </Text>
 
           <Text style={styles.sliderLabel}>Mode</Text>
           <Text style={styles.helperText}>
             Breathe and auto run on the controller and keep going with the app closed — breathe
-            keeps your colour, auto uses the chip's own palette. Gradient and strobe are
-            computed on the phone, so they use your colours but need the app running.
+            keeps your color, auto uses the chip's own palette. Gradient and strobe are
+            computed on the phone, so they use your colors but need the app running.
           </Text>
           <View style={styles.row}>
             {modeOptions.map((mode) => {
@@ -2828,9 +2828,9 @@ export default function App() {
           {activeSettings.mode === "gradient" ? (
             <View style={styles.gradientBlock}>
               <Text style={styles.helperText}>
-                The phone cycles these colours and fades between them. Tap a chip to remove it.
+                The phone cycles these colors and fades between them. Tap a chip to remove it.
                 {activeSettings.gradientColors.length < 2
-                  ? " Add at least 2 colours to start."
+                  ? " Add at least 2 colors to start."
                   : ""}
               </Text>
               <View style={styles.row}>
@@ -2845,7 +2845,7 @@ export default function App() {
                 ))}
               </View>
               <Pressable style={styles.actionButton} onPress={handleAddGradientColor}>
-                <Text style={styles.actionText}>Add Current Colour</Text>
+                <Text style={styles.actionText}>Add Current Color</Text>
               </Pressable>
             </View>
           ) : null}
@@ -2883,7 +2883,7 @@ export default function App() {
         <View style={[styles.card, locked ? styles.cardLocked : null]}>
           <Text style={styles.sectionTitle}>Schedule</Text>
           <Text style={styles.helperText}>
-            Three intervals. Each stores both areas in full — colour, brightness and mode — and
+            Three intervals. Each stores both areas in full — color, brightness and mode — and
             runs from its start time until the next one begins, the last wrapping past midnight.
             Set the cabin up in Light Control, then Save Current on the interval you want it on.
             Applied once each time the app connects.
@@ -3005,8 +3005,8 @@ export default function App() {
         <View style={[styles.card, locked ? styles.cardLocked : null]}>
           <Text style={styles.sectionTitle}>Custom Presets</Text>
           <Text style={styles.helperText}>
-            Build a cabin here — tap an area, pick its colour — then name it and save. It stores
-            both colours, both brightness levels and the mode, and comes back in one tap.
+            Build a cabin here — tap an area, pick its color — then name it and save. It stores
+            both colors, both brightness levels and the mode, and comes back in one tap.
           </Text>
 
           <InteriorPreview
@@ -3017,7 +3017,7 @@ export default function App() {
             hideLegend
           />
 
-          {/* Read-out and area selector in one row: the legend below the preview shows colour
+          {/* Read-out and area selector in one row: the legend below the preview shows color
               but not hex or brightness, and two rows of chips saying the same thing is worse
               than one row saying all of it. */}
           <View style={styles.customNow}>
@@ -3114,7 +3114,7 @@ export default function App() {
           <Text style={styles.sectionTitle}>Subscription</Text>
           <Text style={styles.helperText}>
             {locked
-              ? "Free as it stands: the cabin, colour, brightness, power and four presets. A subscription adds the other twelve presets, the effect modes, your own saved cabins, the schedule, the cycle, Siri and CarPlay."
+              ? "Free as it stands: the cabin, color, brightness, power and four presets. A subscription adds the other twelve presets, the effect modes, your own saved cabins, the schedule, the cycle, Siri and CarPlay."
               : entitlement.source === "legacy"
               ? "You have the full app for free — it was yours before subscriptions existed, and it stays that way."
               : entitlement.source === "cache"
@@ -3142,7 +3142,7 @@ export default function App() {
 
           <Text style={styles.helperText}>
             Manage opens your store account, which is the only place a subscription can be
-            cancelled. Restore brings a purchase back after reinstalling or on a new device.
+            canceled. Restore brings a purchase back after reinstalling or on a new device.
           </Text>
         </View>
         ) : null}
@@ -3155,7 +3155,7 @@ export default function App() {
 
           {locked ? (
             <Text style={styles.helperText}>
-              Siri and CarPlay carry the four free presets, power, colour and brightness. The
+              Siri and CarPlay carry the four free presets, power, color and brightness. The
               rest ask for a subscription when spoken.
             </Text>
           ) : null}
@@ -3172,8 +3172,8 @@ export default function App() {
                 all four.
               </Text>
 
-              <Text style={styles.sectionSubtitle}>Colour</Text>
-              <Text style={styles.monoLine}>{APP_SPOKEN_NAME} «colour»</Text>
+              <Text style={styles.sectionSubtitle}>Color</Text>
+              <Text style={styles.monoLine}>{APP_SPOKEN_NAME} «color»</Text>
               <Text style={styles.helperText}>{SIRI_COLOR_NAMES.join(" · ")}</Text>
 
               <Text style={styles.sectionSubtitle}>Preset</Text>
@@ -3314,7 +3314,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  /** Status-bar strip: the page's colour. */
+  /** Status-bar strip: the page's color. */
   safeAreaTop: {
     backgroundColor: "#151B2E",
   },

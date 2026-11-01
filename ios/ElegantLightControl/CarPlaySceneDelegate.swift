@@ -60,7 +60,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     // A list rather than a grid, because CarPlay renders CPGridButton artwork as a *template*
     // — it tints it flat, so two-tone swatches came out monochrome and the tiles were
     // distinguishable only by name. CPListItem images are drawn as-is, which is how audio apps
-    // show album art, so the real colours survive here.
+    // show album art, so the real colors survive here.
     let presets = makePresetsTemplate()
     presets.tabTitle = "Presets"
     presets.tabImage = UIImage(systemName: "paintpalette")
@@ -160,22 +160,22 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
    Read-only: no row here changes the lights. The four categories each open the full vocabulary
    rather than showing it inline, so the first screen stays four short lines. Reading a column of
-   21 colour names at speed is exactly what this screen must not ask for.
+   21 color names at speed is exactly what this screen must not ask for.
    */
   private func makeVoiceTemplate() -> CPListTemplate {
     let name = Self.spokenAppName
 
     let categories: [(pattern: String, detail: String, screen: String, words: [String])] = [
       (
-        "«colour»", "\(LightColorOption.allCases.count) colours — red, teal, warm white…",
-        "Colours", LightColorOption.allCases.map(\.spokenName)
+        "«color»", "\(LightColorOption.allCases.count) colors — red, teal, warm white…",
+        "Colors", LightColorOption.allCases.map(\.spokenName)
       ),
       (
         "«preset»", "\(LightPresetOption.allCases.count) presets — Burmester, Night Drive…",
         "Presets", LightPresetOption.allCases.map(\.displayName)
       ),
       (
-        "«mode»", "solid colour, breathe, gradient…",
+        "«mode»", "solid color, breathe, gradient…",
         "Modes", LightModeOption.allCases.map(\.spokenName)
       ),
       (
@@ -216,7 +216,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   /// One screen of accepted words, each written out as the whole phrase — a driver glancing at
   /// this should not have to assemble it from a pattern and a list.
   private static func vocabularyTemplate(title: String, words: [String]) -> CPListTemplate {
-    // CarPlay drops a template that exceeds the car's row limit, and the colour list is the
+    // CarPlay drops a template that exceeds the car's row limit, and the color list is the
     // longest thing in this app by some way. Truncating keeps the screen rather than losing it.
     let items = words.prefix(CPListTemplate.maximumItemCount).map { word in
       CPListItem(text: "\(spokenAppName) \(word)", detailText: nil)
@@ -333,8 +333,8 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     return presets
   }
 
-  /// The preset's two colours side by side. A stylised cabin was tried here and read worse at
-  /// 44 points — CarPlay's cap for list images — than two flat blocks of colour do.
+  /// The preset's two colors side by side. A stylised cabin was tried here and read worse at
+  /// 44 points — CarPlay's cap for list images — than two flat blocks of color do.
   private static func swatch(_ preset: Preset) -> UIImage {
     let size = CGSize(width: 44, height: 44)
     let renderer = UIGraphicsImageRenderer(size: size)

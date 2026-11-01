@@ -118,7 +118,7 @@ enum LightAreaOption: String, AppEnum {
 }
 
 /**
- Spoken colours, drawn from `presetColors` in App.tsx.
+ Spoken colors, drawn from `presetColors` in App.tsx.
 
  Not all 26 swatches are here. The palette holds several pairs that differ by a handful of
  values — four near-identical blues, and two teals ten apart in one channel — and offering
@@ -132,7 +132,7 @@ enum LightColorOption: String, AppEnum {
   case teal, turquoise, babyBlue, lightBlue, blue
   case violet, purple, pink, magenta, white
 
-  static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Colour")
+  static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Color")
   static var caseDisplayRepresentations: [LightColorOption: DisplayRepresentation] = [
     .red: "red",
     .orange: "orange",
@@ -291,11 +291,11 @@ enum LightPowerOption: String, AppEnum {
 
 @available(iOS 16.0, *)
 struct SetLightColorIntent: AppIntent {
-  static var title: LocalizedStringResource = "Set Light Colour"
-  static var description = IntentDescription("Sets the ambient lighting to a colour.")
+  static var title: LocalizedStringResource = "Set Light Color"
+  static var description = IntentDescription("Sets the ambient lighting to a color.")
   static var openAppWhenRun: Bool = true
 
-  @Parameter(title: "Colour")
+  @Parameter(title: "Color")
   var color: LightColorOption
 
   @Parameter(title: "Area", default: .both)
@@ -310,7 +310,7 @@ struct SetLightColorIntent: AppIntent {
 @available(iOS 16.0, *)
 struct ApplyLightPresetIntent: AppIntent {
   static var title: LocalizedStringResource = "Apply Light Preset"
-  static var description = IntentDescription("Applies a saved colour pair to both areas.")
+  static var description = IntentDescription("Applies a saved color pair to both areas.")
   static var openAppWhenRun: Bool = true
 
   @Parameter(title: "Preset")
@@ -336,7 +336,9 @@ enum LightModeOption: String, AppEnum {
 
   static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Mode")
   static var caseDisplayRepresentations: [LightModeOption: DisplayRepresentation] = [
-    .monochrome: "solid colour",
+    // "solid colour" cannot be kept as a synonym: DisplayRepresentation's synonyms are
+    // iOS 17 and this enum is available from 16. The British phrase stops matching here.
+    .monochrome: "solid color",
     .breathe: "breathe",
     .auto: "auto",
     .gradient: "gradient",
@@ -346,7 +348,7 @@ enum LightModeOption: String, AppEnum {
   /// Plain text for the CarPlay voice-command list — see `LightColorOption.spokenName`.
   var spokenName: String {
     switch self {
-    case .monochrome: return "solid colour"
+    case .monochrome: return "solid color"
     case .breathe: return "breathe"
     case .auto: return "auto"
     case .gradient: return "gradient"
@@ -383,7 +385,7 @@ struct SetLightBrightnessIntent: AppIntent {
 @available(iOS 16.0, *)
 struct SetLightModeIntent: AppIntent {
   static var title: LocalizedStringResource = "Set Light Mode"
-  static var description = IntentDescription("Chooses solid colour, breathe, auto, gradient or strobe.")
+  static var description = IntentDescription("Chooses solid color, breathe, auto, gradient or strobe.")
   static var openAppWhenRun: Bool = true
 
   @Parameter(title: "Mode")
@@ -422,7 +424,7 @@ struct SetLightPowerIntent: AppIntent {
  Siri matches any of them.
 
  The four short forms all look like `Elegant Light «enum»`. That is fine because the four
- enums share no words — a colour is never also a preset name — so there is nothing for Siri to
+ enums share no words — a color is never also a preset name — so there is nothing for Siri to
  confuse. Adding an overlapping value to any of them would break that.
  */
 @available(iOS 16.0, *)
@@ -434,10 +436,13 @@ struct AmbientShortcuts: AppShortcutsProvider {
       // It stays a parameter on the intent itself, settable in the Shortcuts app.
       phrases: [
         "\(.applicationName) \(\.$color)",
+        "\(.applicationName) color \(\.$color)",
+        // The spelling moved to American in 1.9; the old phrase stays so anyone who
+        // learned it keeps it.
         "\(.applicationName) colour \(\.$color)",
         "Set \(.applicationName) to \(\.$color)",
       ],
-      shortTitle: "Set Colour",
+      shortTitle: "Set Color",
       systemImageName: "paintpalette"
     )
     AppShortcut(

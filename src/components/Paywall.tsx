@@ -47,8 +47,8 @@ const PRIVACY_URL = `${REPO}/privacy-policy.md`;
  */
 const LABELS: Record<ProductKey, { title: string; period: string; detail: string }> = {
   lifetime: { title: "Lifetime", period: "one payment", detail: "Yours permanently. Does not renew." },
-  yearly: { title: "Yearly", period: "per year", detail: "Renews yearly until cancelled." },
-  monthly: { title: "Monthly", period: "per month", detail: "Renews monthly until cancelled." },
+  yearly: { title: "Yearly", period: "per year", detail: "Renews yearly until canceled." },
+  monthly: { title: "Monthly", period: "per month", detail: "Renews monthly until canceled." },
 };
 
 /** Lifetime first: it is the honest pick for an app with no running costs to fund. */
@@ -192,7 +192,7 @@ export function Paywall({ onUnlocked, onClose }: Props) {
       </View>
 
       <Text style={styles.body}>
-        Connecting, colour, brightness, power and four presets stay free.
+        Connecting, color, brightness, power and four presets stay free.
       </Text>
 
       {prices === null ? (
@@ -241,7 +241,7 @@ export function Paywall({ onUnlocked, onClose }: Props) {
       ) : null}
 
       <Text style={styles.legal}>
-        Subscriptions renew automatically until cancelled. Cancel any time in your account
+        Subscriptions renew automatically until canceled. Cancel any time in your account
         settings, at least 24 hours before the period ends. Any free period is shown above when
         your account qualifies for one, and is offered once. Lifetime is a single payment and
         does not renew.
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   tierFeatured: {
     borderColor: "#7FB2FF",
   },
-  /** Subordinate to the price: smaller, and in the muted colour. */
+  /** Subordinate to the price: smaller, and in the muted color. */
   tierTitle: {
     color: "#A9B7D6",
     fontSize: 13,

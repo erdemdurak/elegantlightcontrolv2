@@ -36,7 +36,7 @@ export const SIRI_COLOR_NAMES = [
 
 /** Spoken names for the modes, which differ from the button labels. */
 export const SIRI_MODE_NAMES: Record<string, string> = {
-  monochrome: "solid colour",
+  monochrome: "solid color",
   breathe: "breathe",
   auto: "auto",
   gradient: "gradient",
