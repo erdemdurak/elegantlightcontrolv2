@@ -30,7 +30,7 @@ enum LenzeFrame {
     case queryInfo = 0x01
     case brightness = 0x02
     case mode = 0x03
-    case colour = 0x04
+    case color = 0x04
     case power = 0x05
     case speed = 0x23
   }
@@ -53,7 +53,7 @@ enum LenzeFrame {
   }
 }
 
-/// A colour as the controller wants it: three bytes, no alpha, no colour space.
+/// A color as the controller wants it: three bytes, no alpha, no color space.
 struct LenzeRgb: Equatable {
   var r: UInt8
   var g: UInt8
@@ -87,7 +87,7 @@ struct LenzeRgb: Equatable {
  other half.
  */
 final class LenzeState {
-  private(set) var colour: [LenzeRgb] = [LenzeRgb(r: 255, g: 255, b: 255),
+  private(set) var color: [LenzeRgb] = [LenzeRgb(r: 255, g: 255, b: 255),
                                          LenzeRgb(r: 255, g: 255, b: 255)]
   private(set) var brightness: [UInt8] = [100, 100]
   private(set) var mode: [LenzeFrame.HardwareMode] = [.static, .static]
@@ -101,16 +101,16 @@ final class LenzeState {
   }
 
   func seed(area1: LenzeRgb, area2: LenzeRgb, brightness1: UInt8, brightness2: UInt8) {
-    colour = [area1, area2]
+    color = [area1, area2]
     brightness = [min(brightness1, 100), min(brightness2, 100)]
   }
 
-  func colourFrame(_ rgb: LenzeRgb, area: Int? = nil) -> [UInt8] {
+  func colorFrame(_ rgb: LenzeRgb, area: Int? = nil) -> [UInt8] {
     for i in indices(area) {
-      colour[i] = rgb
+      color[i] = rgb
     }
-    return LenzeFrame.build(.colour, [colour[0].r, colour[0].g, colour[0].b,
-                                      colour[1].r, colour[1].g, colour[1].b])
+    return LenzeFrame.build(.color, [color[0].r, color[0].g, color[0].b,
+                                      color[1].r, color[1].g, color[1].b])
   }
 
   /// 0-100, dead linear — the controller applies no gamma curve.
@@ -138,11 +138,11 @@ final class LenzeState {
   }
 
   /**
-   What the vendor app sends before setting a colour: ask for state, then force both areas
+   What the vendor app sends before setting a color: ask for state, then force both areas
    back to static.
 
-   Without the mode reset, a controller left running a hardware effect blends over our colour
-   writes — the likeliest cause of colours coming out washed next to the vendor app's.
+   Without the mode reset, a controller left running a hardware effect blends over our color
+   writes — the likeliest cause of colors coming out washed next to the vendor app's.
    */
   func preamble() -> [[UInt8]] {
     [LenzeFrame.build(.queryState), modeFrame(.static)]

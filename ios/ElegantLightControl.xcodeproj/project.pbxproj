@@ -9,12 +9,17 @@
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-ElegantLightControl.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-ElegantLightControl.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		306E28442639FD724A802768 /* CommandRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35319BB0E6F42497383E5D87 /* CommandRouter.swift */; };
 		385E56E02A0514A9022D40EC /* CarPlayStatus.m in Sources */ = {isa = PBXBuildFile; fileRef = F5FFB0ACC7B04735321DB5A8 /* CarPlayStatus.m */; };
 		4D19727D9F3407850EEB7373 /* AmbientIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F09B938E9ABC3221A221F3 /* AmbientIntents.swift */; };
+		7159373A05E06FDE8A49509A /* PresetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20977E54014DE97424F88D1 /* PresetsView.swift */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
+		7D2D33957036BE22884BAF0B /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BFBF62B25DB2B20C3780187 /* WatchBridge.swift */; };
+		7E18F2047FC19BCE7F8CEE70 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A4DF555B19D05C8700FFA7C9 /* Assets.xcassets */; };
 		7E561ECA190E9569C608D06E /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD96E44D4C18304BA4B9BCFE /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		8790A7AB53ACF7A5FCE9578C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		8F45F575E0E1932DDA84DBAF /* ElegantLightWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = CBF3D79DADF639DF1AB23B56 /* ElegantLightWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA01AMBIENTBLE0000000003 /* AmbientBle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02AMBIENTBLE0000000004 /* AmbientBle.swift */; };
 		AA01AMBIENTBRIDGE00000005 /* AmbientBleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = AA02AMBIENTBRIDGE00000006 /* AmbientBleBridge.m */; };
 		AA01LENZEFRAME0000000001 /* LenzeFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02LENZEFRAME0000000002 /* LenzeFrame.swift */; };
@@ -22,14 +27,43 @@
 		AC269048375F830FD09E6955 /* CarPlayBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 870784AB7C8CBC9C339EBCFC /* CarPlayBridge.m */; };
 		C8918AE81AC01ECF72E2EF83 /* CarPlaySceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 782B667BB4BB440473D82AA8 /* CarPlaySceneDelegate.swift */; };
 		C8AF704F0A5C07D7AE6899E0 /* BackgroundKeepAlive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 656841BBB3C969ACA55BAFA0 /* BackgroundKeepAlive.swift */; };
+		DD7403C005C9D44A86DEA446 /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3850AD6087D17E44A580641B /* WatchApp.swift */; };
+		DDE2492AE603579A0AB8C8DB /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC42DF86401125ED12AB11CF /* WatchLink.swift */; };
 		E51EDD90E94CB4B1AF16D981 /* SiriBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 6570C446627BA6C1B3016723 /* SiriBridge.m */; };
+		E8D005B50547C25684642474 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F425B1B495ED559D78F960D3 /* Foundation.framework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		720C124DBF315BF616E897AB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 14443C5B3CCFA9F02FB1B435;
+			remoteInfo = ElegantLightWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		10AD7BCF790E152D441514DD /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				8F45F575E0E1932DDA84DBAF /* ElegantLightWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		13B07F961A680F5B00A75B9A /* ElegantLightControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElegantLightControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = ElegantLightControl/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = ElegantLightControl/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = ElegantLightControl/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		35319BB0E6F42497383E5D87 /* CommandRouter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ElegantLightControl/CommandRouter.swift; sourceTree = "<group>"; };
+		3850AD6087D17E44A580641B /* WatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-ElegantLightControl.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ElegantLightControl.debug.xcconfig"; path = "Target Support Files/Pods-ElegantLightControl/Pods-ElegantLightControl.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-ElegantLightControl.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ElegantLightControl.release.xcconfig"; path = "Target Support Files/Pods-ElegantLightControl/Pods-ElegantLightControl.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-ElegantLightControl.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ElegantLightControl.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -38,19 +72,34 @@
 		725EA2A1C0BAAFD44D8F289C /* ElegantLightControl.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; name = ElegantLightControl.entitlements; path = ElegantLightControl/ElegantLightControl.entitlements; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ElegantLightControl/AppDelegate.swift; sourceTree = "<group>"; };
 		782B667BB4BB440473D82AA8 /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CarPlaySceneDelegate.swift; path = ElegantLightControl/CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
+		7BFBF62B25DB2B20C3780187 /* WatchBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ElegantLightControl/WatchBridge.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = ElegantLightControl/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		85931C298EE871847AC1A049 /* BackgroundKeepAlive.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ElegantLightControl/BackgroundKeepAlive.m; sourceTree = "<group>"; };
 		870784AB7C8CBC9C339EBCFC /* CarPlayBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = CarPlayBridge.m; path = ElegantLightControl/CarPlayBridge.m; sourceTree = "<group>"; };
+		96156B2A6F41BCAD899000EF /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A4DF555B19D05C8700FFA7C9 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA02AMBIENTBLE0000000004 /* AmbientBle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AmbientBle.swift; path = ElegantLightControl/AmbientBle.swift; sourceTree = "<group>"; };
 		AA02AMBIENTBRIDGE00000006 /* AmbientBleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = AmbientBleBridge.m; path = ElegantLightControl/AmbientBleBridge.m; sourceTree = "<group>"; };
 		AA02LENZEFRAME0000000002 /* LenzeFrame.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LenzeFrame.swift; path = ElegantLightControl/LenzeFrame.swift; sourceTree = "<group>"; };
+		B20977E54014DE97424F88D1 /* PresetsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PresetsView.swift; sourceTree = "<group>"; };
+		CBF3D79DADF639DF1AB23B56 /* ElegantLightWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElegantLightWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC42DF86401125ED12AB11CF /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		E4F09B938E9ABC3221A221F3 /* AmbientIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AmbientIntents.swift; path = ElegantLightControl/AmbientIntents.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F425B1B495ED559D78F960D3 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		F5FFB0ACC7B04735321DB5A8 /* CarPlayStatus.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = CarPlayStatus.m; path = ElegantLightControl/CarPlayStatus.m; sourceTree = "<group>"; };
 		FD96E44D4C18304BA4B9BCFE /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = ElegantLightControl/SceneDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0636ED9D0BB0997459DD0381 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8D005B50547C25684642474 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		13B07F8C1A680F5B00A75B9A /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -82,6 +131,8 @@
 				870784AB7C8CBC9C339EBCFC /* CarPlayBridge.m */,
 				725EA2A1C0BAAFD44D8F289C /* ElegantLightControl.entitlements */,
 				FD96E44D4C18304BA4B9BCFE /* SceneDelegate.swift */,
+				35319BB0E6F42497383E5D87 /* CommandRouter.swift */,
+				7BFBF62B25DB2B20C3780187 /* WatchBridge.swift */,
 			);
 			name = ElegantLightControl;
 			sourceTree = "<group>";
@@ -91,6 +142,7 @@
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				5DCACB8F33CDC322A6C60F78 /* libPods-ElegantLightControl.a */,
+				C0ACAE6E357D63B96A92634A /* watchOS */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -110,6 +162,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				C8AE5A6B2DB038AF9B5AEF83 /* ElegantLightWatch */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -120,6 +173,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* ElegantLightControl.app */,
+				CBF3D79DADF639DF1AB23B56 /* ElegantLightWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -131,6 +185,27 @@
 				5709B34CF0A7D63546082F79 /* Pods-ElegantLightControl.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		C0ACAE6E357D63B96A92634A /* watchOS */ = {
+			isa = PBXGroup;
+			children = (
+				F425B1B495ED559D78F960D3 /* Foundation.framework */,
+			);
+			name = watchOS;
+			sourceTree = "<group>";
+		};
+		C8AE5A6B2DB038AF9B5AEF83 /* ElegantLightWatch */ = {
+			isa = PBXGroup;
+			children = (
+				3850AD6087D17E44A580641B /* WatchApp.swift */,
+				CC42DF86401125ED12AB11CF /* WatchLink.swift */,
+				B20977E54014DE97424F88D1 /* PresetsView.swift */,
+				A4DF555B19D05C8700FFA7C9 /* Assets.xcassets */,
+				96156B2A6F41BCAD899000EF /* Info.plist */,
+			);
+			name = ElegantLightWatch;
+			path = ElegantLightWatch;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -147,14 +222,33 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				10AD7BCF790E152D441514DD /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1F60DFB66B90399235F34F6 /* PBXTargetDependency */,
+			);
+			name = ElegantLightControl;
+			productName = ElegantLightControl;
+			productReference = 13B07F961A680F5B00A75B9A /* ElegantLightControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+		14443C5B3CCFA9F02FB1B435 /* ElegantLightWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2B6AA56EAEFE1961BA23C258 /* Build configuration list for PBXNativeTarget "ElegantLightWatch" */;
+			buildPhases = (
+				48FD42195D764B81286D5B07 /* Sources */,
+				0636ED9D0BB0997459DD0381 /* Frameworks */,
+				54B09E47B520FBBCA38D3FC1 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = ElegantLightControl;
-			productName = ElegantLightControl;
-			productReference = 13B07F961A680F5B00A75B9A /* ElegantLightControl.app */;
+			name = ElegantLightWatch;
+			productName = ElegantLightWatch;
+			productReference = CBF3D79DADF639DF1AB23B56 /* ElegantLightWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -184,6 +278,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* ElegantLightControl */,
+				14443C5B3CCFA9F02FB1B435 /* ElegantLightWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -196,6 +291,14 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				8790A7AB53ACF7A5FCE9578C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54B09E47B520FBBCA38D3FC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E18F2047FC19BCE7F8CEE70 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -293,10 +396,31 @@
 				C8918AE81AC01ECF72E2EF83 /* CarPlaySceneDelegate.swift in Sources */,
 				AC269048375F830FD09E6955 /* CarPlayBridge.m in Sources */,
 				7E561ECA190E9569C608D06E /* SceneDelegate.swift in Sources */,
+				306E28442639FD724A802768 /* CommandRouter.swift in Sources */,
+				7D2D33957036BE22884BAF0B /* WatchBridge.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		48FD42195D764B81286D5B07 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD7403C005C9D44A86DEA446 /* WatchApp.swift in Sources */,
+				DDE2492AE603579A0AB8C8DB /* WatchLink.swift in Sources */,
+				7159373A05E06FDE8A49509A /* PresetsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1F60DFB66B90399235F34F6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ElegantLightWatch;
+			target = 14443C5B3CCFA9F02FB1B435 /* ElegantLightWatch */;
+			targetProxy = 720C124DBF315BF616E897AB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
@@ -306,7 +430,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = ElegantLightControl/ElegantLightControl.entitlements;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = Y829B2QFT9;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = ElegantLightControl/Info.plist;
@@ -315,7 +439,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8;
+				MARKETING_VERSION = 1.9;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -336,7 +460,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = ElegantLightControl/ElegantLightControl.entitlements;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = Y829B2QFT9;
 				INFOPLIST_FILE = ElegantLightControl/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
@@ -344,7 +468,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8;
+				MARKETING_VERSION = 1.9;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -356,6 +480,29 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;
+		};
+		5D3F66B4FD5668627E66F450 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				DEVELOPMENT_TEAM = Y829B2QFT9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ElegantLightWatch/Info.plist;
+				MARKETING_VERSION = 1.9;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ambientlightcontroller.mobile.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Debug;
 		};
 		83CBBA201A601CBA00E9B192 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -501,6 +648,30 @@
 			};
 			name = Release;
 		};
+		D0F26518ADC32693BF8B4800 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				DEVELOPMENT_TEAM = Y829B2QFT9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ElegantLightWatch/Info.plist;
+				MARKETING_VERSION = 1.9;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ambientlightcontroller.mobile.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 9.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -509,6 +680,15 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2B6AA56EAEFE1961BA23C258 /* Build configuration list for PBXNativeTarget "ElegantLightWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0F26518ADC32693BF8B4800 /* Release */,
+				5D3F66B4FD5668627E66F450 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

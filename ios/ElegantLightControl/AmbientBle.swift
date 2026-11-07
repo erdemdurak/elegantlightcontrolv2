@@ -127,7 +127,7 @@ final class AmbientBle: NSObject {
     AmbientBle.shared.applySuppressed(suppressed)
   }
 
-  /// Seed the remembered colours so a single-area change does not reset the other half.
+  /// Seed the remembered colors so a single-area change does not reset the other half.
   @objc(seedState:area2Hex:brightness1:brightness2:)
   func seedState(_ area1Hex: String, area2Hex: String, brightness1: Int, brightness2: Int) {
     AmbientBle.shared.applySeed(area1Hex: area1Hex, area2Hex: area2Hex,
@@ -169,22 +169,22 @@ final class AmbientBle: NSObject {
                brightness2: UInt8(max(0, min(100, brightness2))))
   }
 
-  /// Apply a preset by id, reading colours from the same UserDefaults blob CarPlay draws.
+  /// Apply a preset by id, reading colors from the same UserDefaults blob CarPlay draws.
   @objc @discardableResult
   func applyPreset(id: String) -> Bool {
     guard let preset = AmbientBle.preset(id: id),
           let a1 = LenzeRgb(hex: preset.area1),
           let a2 = LenzeRgb(hex: preset.area2) else {
-      NSLog("AmbientBle: preset \(id) not found or has bad colours")
+      NSLog("AmbientBle: preset \(id) not found or has bad colors")
       return false
     }
 
     // Only the mode reset, not the full preamble: the connection handshake is sent once in
     // didDiscoverCharacteristicsFor. This is here because a controller left running a
-    // hardware effect blends over colour writes.
+    // hardware effect blends over color writes.
     var frames = [state.modeFrame(.static)]
-    _ = state.colourFrame(a1, area: 1)
-    frames.append(state.colourFrame(a2, area: 2))
+    _ = state.colorFrame(a1, area: 1)
+    frames.append(state.colorFrame(a2, area: 2))
     if let b1 = preset.brightness1, let b2 = preset.brightness2 {
       _ = state.brightnessFrame(b1, area: 1)
       frames.append(state.brightnessFrame(b2, area: 2))
@@ -193,11 +193,11 @@ final class AmbientBle: NSObject {
     return true
   }
 
-  @objc func applyColour(hex: String, area: Int) {
+  @objc func applyColor(hex: String, area: Int) {
     guard let rgb = LenzeRgb(hex: hex) else {
       return
     }
-    enqueue([state.modeFrame(.static), state.colourFrame(rgb, area: area == 0 ? nil : area)])
+    enqueue([state.modeFrame(.static), state.colorFrame(rgb, area: area == 0 ? nil : area)])
   }
 
   @objc func applyBrightness(_ percent: Int, area: Int) {
@@ -241,7 +241,7 @@ final class AmbientBle: NSObject {
   private func enqueue(_ frames: [[UInt8]]) {
     lock.lock()
     // Dropped rather than queued while JS owns the radio: JS is applying this same command
-    // from UserDefaults, so holding the frames would only replay a stale colour later, after
+    // from UserDefaults, so holding the frames would only replay a stale color later, after
     // the user had moved on.
     if isSuppressed {
       lock.unlock()

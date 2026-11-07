@@ -114,6 +114,9 @@ everything. The generic `FFB0` service is the real one.
 | `src/ble/effectEngine.ts` | Phone-driven effects — computes each animation frame |
 | `src/ble/ambientControllerProtocol.ts` | Decoder for controller status payloads |
 | `src/utils/color.ts` | HSV/RGB/hex conversion |
+| `ios/ElegantLightControl/CommandRouter.swift` | One way in for CarPlay and the watch: native write, UserDefaults handover, notification |
+| `ios/ElegantLightControl/WatchBridge.swift` | Phone side of the watch link (WatchConnectivity) |
+| `ios/ElegantLightWatch/` | The watchOS app target — preset list only |
 
 ### Design rules learned the hard way
 
@@ -136,6 +139,13 @@ everything. The generic `FFB0` service is the real one.
   Siri write to the controller with no JS runtime alive and would otherwise be an open back door;
   an absent key means *unlocked*, so an existing subscriber is never locked out before JS first
   runs.
+- **The watch does not own the radio; the phone does.** These controllers take one BLE
+  connection at a time, so a watch opening its own link would fight the phone for it — and the
+  frame builder, the write queue and the preamble handshake already exist on the phone. A tap on
+  the watch is a `WCSession` message; `sendMessage` launches the phone app in the background to
+  serve it, the same mechanism CarPlay depends on. The watch renders from the two blobs JS
+  already publishes for CarPlay (`carPlayPresets`, `entitlement`), cached on the watch so the
+  list is there before the phone answers, and never holds its own copy of the preset table.
 - **Bump `BUILD_LABEL` in `App.tsx` on every build.** It renders under the connection
   status and in Diagnostics. Version confusion has already invalidated one round of testing.
 
@@ -245,6 +255,35 @@ Two things Apple changed that the old plan missed:
       manifest declares **only** the CarPlay role: adding a window-scene role would move the
       app onto the scene lifecycle while this AppDelegate still creates its own UIWindow, which
       launches to a black screen.
+
+- [x] **1g. Colors on the car screen.** A fourth tab, `LightColorOption`'s 21 colors as rows
+      with a single-color chip each, paged behind "More colors" the way the presets are. Siri
+      already took every one of these by name; the list costs nothing extra and does not need
+      the driver to remember a word. Both areas at once — an area selector would double the
+      taps, and the pair that makes one worth having is a preset. Colors are in the free tier,
+      so no gate here.
+
+### Task 6 — Apple Watch app
+
+`ios/ElegantLightWatch`, a single-target watchOS 9 SwiftUI app. The preset list and nothing
+else: a wrist is the wrong place for a color wheel or a schedule, and the thing worth having is
+the one the phone takes four taps to reach — getting in and putting the cabin into a known
+state.
+
+Design is in the rules above: the phone owns the radio, the watch sends a `WCSession` message.
+Free installs see the four free presets plus a locked row, mirroring CarPlay.
+
+- [x] **6a.** Watch target, bundle id `com.ambientlightcontroller.mobile.watchkitapp`, embedded
+      in the phone app as `Watch/` content.
+- [x] **6b.** `WatchBridge.swift` on the phone — answers `request: state` with the two published
+      blobs, routes taps through `CommandRouter`.
+- [x] **6c.** `WatchLink.swift` on the watch — caches the last reply so the list renders before
+      the phone answers; an absent entitlement means unlocked, as on the phone.
+- [ ] **6d.** Verify on the paired watch in the car: a tap with the phone locked in a pocket.
+      Not provable in the simulator — WatchConnectivity needs two real devices and BLE needs
+      the controller.
+- [ ] **6e.** Decide whether a complication is worth it. It would be display-only, like the
+      CarPlay dashboard widget, so probably not.
 
 ### Task 2 — Gradient tests
 

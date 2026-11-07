@@ -19,8 +19,6 @@ import UIKit
  */
 @available(iOS 16.0, *)
 class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
-  static let commandNotification = Notification.Name("ElegantLightCarPlayCommand")
-
   private var interfaceController: CPInterfaceController?
 
   private struct Preset: Decodable {
@@ -65,6 +63,10 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     presets.tabTitle = "Presets"
     presets.tabImage = UIImage(systemName: "paintpalette")
 
+    let colors = makeColorsTemplate()
+    colors.tabTitle = "Colors"
+    colors.tabImage = UIImage(systemName: "circle.hexagongrid.fill")
+
     let control = CPListTemplate(title: "Control", sections: Self.controlSections())
     control.tabTitle = "Control"
     control.tabImage = UIImage(systemName: "slider.horizontal.3")
@@ -73,7 +75,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     voice.tabTitle = "Voice"
     voice.tabImage = UIImage(systemName: "mic")
 
-    return CPTabBarTemplate(templates: [presets, control, voice])
+    return CPTabBarTemplate(templates: [presets, colors, control, voice])
   }
 
   // MARK: - Presets
@@ -97,11 +99,23 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     let owned = all.filter { Entitlement.allowsPreset($0.id) }
     let locked = all.count - owned.count
     let rows = owned.map { Self.presetRow($0) } + (locked > 0 ? [Self.lockedRow(locked)] : [])
+
+    return paged(title: "Presets", rows: rows, moreTitle: "More presets")
+  }
+
+  /**
+   One screen of rows, with anything past the car's limit behind a "More …" row.
+
+   `CPListTemplate.maximumItemCount` is 12 on most head units and both lists here are longer
+   than that. CarPlay does not scroll the overflow, it drops it, so paging is what keeps the
+   last colors and the newest presets reachable at all.
+   */
+  private func paged(title: String, rows: [CPListItem], moreTitle: String) -> CPListTemplate {
     let cap = CPListTemplate.maximumItemCount
 
     guard rows.count > cap else {
       return CPListTemplate(
-        title: "Presets",
+        title: title,
         sections: [CPListSection(items: rows, header: nil, sectionIndexTitle: nil)]
       )
     }
@@ -110,12 +124,12 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     let head = Array(rows.prefix(cap - 1))
     let rest = Array(rows.dropFirst(cap - 1))
 
-    let more = CPListItem(text: "More presets", detailText: "\(rest.count) more")
+    let more = CPListItem(text: moreTitle, detailText: "\(rest.count) more")
     more.accessoryType = .disclosureIndicator
     more.handler = { [weak self] _, completion in
       self?.interfaceController?.pushTemplate(
         CPListTemplate(
-          title: "More presets",
+          title: moreTitle,
           sections: [CPListSection(items: rest, header: nil, sectionIndexTitle: nil)]
         ),
         animated: true,
@@ -125,7 +139,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     }
 
     return CPListTemplate(
-      title: "Presets",
+      title: title,
       sections: [CPListSection(items: head + [more], header: nil, sectionIndexTitle: nil)]
     )
   }
@@ -147,6 +161,42 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     )
     item.handler = { _, completion in
       dispatch(["type": "preset", "value": preset.id])
+      completion()
+    }
+    return item
+  }
+
+  // MARK: - Colors
+
+  /**
+   The colors, as a tap rather than a phrase.
+
+   Siri already accepts all 21 by name, but that only helps someone who knows the name and is
+   willing to speak it. The same list on screen costs nothing extra: the vocabulary, the hex
+   values and the spoken names all come from `LightColorOption`, so the car and Siri can never
+   offer different colors.
+
+   Both areas at once. Choosing which one from a car screen would mean a second tap for every
+   color, and the pair that makes an area selector worth having is a preset.
+   */
+  private func makeColorsTemplate() -> CPListTemplate {
+    let rows = LightColorOption.allCases.map { option in
+      Self.colorRow(name: option.spokenName, hex: option.hex)
+    }
+
+    return paged(title: "Colors", rows: rows, moreTitle: "More colors")
+  }
+
+  private static func colorRow(name: String, hex: String) -> CPListItem {
+    let item = CPListItem(
+      text: name.capitalized,
+      detailText: hex.uppercased(),
+      image: swatch(hex)
+    )
+    item.handler = { _, completion in
+      // "both" rather than 0: JS reads this payload as a SiriCommand, where the area is a
+      // name. CommandRouter maps it back to the native API’s area number.
+      dispatch(["type": "color", "value": hex, "area": "both"])
       completion()
     }
     return item
@@ -267,51 +317,9 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     return item
   }
 
-  /**
-   Apply the tap natively, and tell JS about it too.
-
-   The native write is what makes a tap work with the phone asleep — it needs no JS runtime.
-   The UserDefaults command and the notification are still posted so that a *running* app
-   updates its UI to match; AmbientBle drops the frames in that case rather than writing them
-   twice. See `isSuppressed` there.
-   */
+  /// Every row ends up here. See CommandRouter: the Watch app takes the same path.
   private static func dispatch(_ payload: [String: String]) {
-    // Backstop. The locked presets have no row of their own, but a stale template left over
-    // from before a subscription lapsed would still carry their handlers.
-    if payload["type"] == "preset", let id = payload["value"], !Entitlement.allowsPreset(id) {
-      return
-    }
-
-    applyNatively(payload)
-
-    PendingCommand.write(payload)
-    NotificationCenter.default.post(
-      name: CarPlaySceneDelegate.commandNotification,
-      object: nil,
-      userInfo: payload
-    )
-  }
-
-  private static func applyNatively(_ payload: [String: String]) {
-    guard let type = payload["type"] else {
-      return
-    }
-
-    switch type {
-    case "preset":
-      if let id = payload["value"] {
-        AmbientBle.shared.applyPreset(id: id)
-      }
-    case "brightness":
-      if let value = payload["value"], let percent = Int(value) {
-        // "both" is area 0 in the native API, matching how nil means both in LenzeState.
-        AmbientBle.shared.applyBrightness(percent, area: Int(payload["area"] ?? "") ?? 0)
-      }
-    case "power":
-      AmbientBle.shared.applyPower(on: payload["value"] != "off")
-    default:
-      NSLog("CarPlay: no native handler for \(type)")
-    }
+    CommandRouter.route(payload)
   }
 
   // MARK: - Presets
@@ -336,15 +344,24 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   /// The preset's two colors side by side. A stylised cabin was tried here and read worse at
   /// 44 points — CarPlay's cap for list images — than two flat blocks of color do.
   private static func swatch(_ preset: Preset) -> UIImage {
+    swatch(preset.area1, preset.area2)
+  }
+
+  /// A single color fills the whole chip.
+  private static func swatch(_ hex: String) -> UIImage {
+    swatch(hex, hex)
+  }
+
+  private static func swatch(_ area1: String, _ area2: String) -> UIImage {
     let size = CGSize(width: 44, height: 44)
     let renderer = UIGraphicsImageRenderer(size: size)
 
     return renderer.image { context in
       UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: 10).addClip()
 
-      color(preset.area1).setFill()
+      color(area1).setFill()
       context.fill(CGRect(x: 0, y: 0, width: size.width / 2, height: size.height))
-      color(preset.area2).setFill()
+      color(area2).setFill()
       context.fill(CGRect(x: size.width / 2, y: 0, width: size.width / 2, height: size.height))
     }
   }

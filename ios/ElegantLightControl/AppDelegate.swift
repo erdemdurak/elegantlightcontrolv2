@@ -43,6 +43,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       launchOptions: launchOptions
     )
 
+    // Here rather than in a scene delegate, for the same reason the bridge is: a message from
+    // the watch can launch this app with no window scene, and an inactive session drops it.
+    WatchBridge.shared.activate()
+
     return true
   }
 
