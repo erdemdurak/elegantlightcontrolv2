@@ -144,8 +144,17 @@ everything. The generic `FFB0` service is the real one.
   frame builder, the write queue and the preamble handshake already exist on the phone. A tap on
   the watch is a `WCSession` message; `sendMessage` launches the phone app in the background to
   serve it, the same mechanism CarPlay depends on. The watch renders from the two blobs JS
-  already publishes for CarPlay (`carPlayPresets`, `entitlement`), cached on the watch so the
-  list is there before the phone answers, and never holds its own copy of the preset table.
+  already publishes for CarPlay (`carPlayPresets`, `entitlement`), and never holds its own copy
+  of the preset table.
+- **The phone pushes that state; the watch does not only ask for it.** The first version had the
+  watch fetch the blobs with `sendMessage` alone, and that shipped broken: the round trip needs
+  the two in contact at that instant, it fails whole, and its error went to `NSLog`, so the
+  wrist showed an empty list under a sentence telling the user to do something they had already
+  done. `WatchBridge` now also sends both blobs as **application context** every time JS
+  republishes them — the system queues that and delivers it when the watch is next in reach,
+  running or not. `sendMessage` stays as the fast path, not the only one. Anything the watch
+  withholds because it could not reach the phone must say so on screen; three different causes
+  behind one sentence is what made this undiagnosable from a wrist.
 - **Bump `BUILD_LABEL` in `App.tsx` on every build.** It renders under the connection
   status and in Diagnostics. Version confusion has already invalidated one round of testing.
 
@@ -279,9 +288,17 @@ Free installs see the four free presets plus a locked row, mirroring CarPlay.
       blobs, routes taps through `CommandRouter`.
 - [x] **6c.** `WatchLink.swift` on the watch — caches the last reply so the list renders before
       the phone answers; an absent entitlement means unlocked, as on the phone.
-- [ ] **6d.** Verify on the paired watch in the car: a tap with the phone locked in a pocket.
-      Not provable in the simulator — WatchConnectivity needs two real devices and BLE needs
-      the controller.
+- [x] **6d-i.** The list renders on the real paired watch — confirmed 2026-11-26, Series 7 on
+      watchOS 26.6.1, build 18. It took two builds: 17 was uploaded but never assigned to the
+      TestFlight group so it reached nobody (see 6g), and the first working install then showed
+      an empty list, which is what the push rule above came from.
+- [ ] **6d-ii.** Still unproven: a **tap** in the car with the phone locked in a pocket — that
+      the `WCSession` message wakes the phone, `CommandRouter` writes, and the cabin changes.
+      Not provable in the simulator; needs the controller and both devices.
+- [ ] **6g.** Assign every upload to the TestFlight group. `altool --upload-app` gets a build to
+      `VALID` and no further: builds 15, 16 and 17 all sat undistributed, which is why the watch
+      app appeared to be missing. `POST /v1/betaGroups/{id}/relationships/builds`, group
+      `e33f2c4d-02d2-4e9c-8e6c-24928398b5ef`.
 - [ ] **6e.** Decide whether a complication is worth it. It would be display-only, like the
       CarPlay dashboard widget, so probably not.
 
