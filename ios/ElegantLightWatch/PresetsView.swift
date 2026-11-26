@@ -7,9 +7,7 @@ struct PresetsView: View {
   var body: some View {
     List {
       if link.presets.isEmpty {
-        Text("Open Elegant Light on your iPhone once, and the presets appear here.")
-          .font(.footnote)
-          .foregroundStyle(.secondary)
+        empty
       }
 
       ForEach(link.presets) { preset in
@@ -36,6 +34,29 @@ struct PresetsView: View {
     }
     .navigationTitle("Cabin")
     .onAppear { link.refresh() }
+  }
+
+  /// Why the list is empty, which is three different situations and used to be one sentence
+  /// that guessed. Guessing sent the user to do something they had already done.
+  @ViewBuilder private var empty: some View {
+    if link.unreachable {
+      Text("Can't reach your iPhone. Keep it nearby, unlocked, with Elegant Light installed.")
+        .font(.footnote)
+        .foregroundStyle(.orange)
+
+      Button("Try again") { link.refresh() }
+    } else if link.answered {
+      Text("Your iPhone has no presets yet. Open Elegant Light there once.")
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    } else {
+      HStack(spacing: 8) {
+        ProgressView()
+        Text("Asking your iPhone…")
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
+    }
   }
 
   /// The pair of colors, then the name. A preset is recognised by its colors long before its

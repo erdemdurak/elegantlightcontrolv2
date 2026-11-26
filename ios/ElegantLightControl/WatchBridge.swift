@@ -30,6 +30,42 @@ final class WatchBridge: NSObject, WCSessionDelegate {
 
     WCSession.default.delegate = self
     WCSession.default.activate()
+
+    // JS publishes the presets and the entitlement whenever they change; the watch cannot see
+    // that happen, so it is pushed across.
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(statePublished),
+      name: Notification.Name("ElegantLightStatePublished"),
+      object: nil
+    )
+  }
+
+  @objc private func statePublished() {
+    push()
+  }
+
+  /**
+   Hand the current blobs to the watch without waiting to be asked.
+
+   The watch's own `sendMessage` is the fast path, but it only works while the two are in
+   contact and it fails whole: one unreachable moment and the wrist has nothing to show.
+   `updateApplicationContext` is queued by the system instead and delivered whenever the watch
+   next comes within reach, running or not, so the list survives the link being down.
+   */
+  private func push() {
+    let session = WCSession.default
+
+    guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled
+    else {
+      return
+    }
+
+    do {
+      try session.updateApplicationContext(Self.state())
+    } catch {
+      NSLog("WatchBridge: context push failed — \(error.localizedDescription)")
+    }
   }
 
   // MARK: - WCSessionDelegate
@@ -41,7 +77,11 @@ final class WatchBridge: NSObject, WCSessionDelegate {
   ) {
     if let error {
       NSLog("WatchBridge: activation failed — \(error.localizedDescription)")
+      return
     }
+
+    // The watch may have installed, or been paired, since the last publish.
+    push()
   }
 
   func sessionDidBecomeInactive(_ session: WCSession) {}

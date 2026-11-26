@@ -143,7 +143,7 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
   );
 }
 
-const BUILD_LABEL = "v2 · lenze-v103 · 1.9";
+const BUILD_LABEL = "v2 · lenze-v103 · 1.9 (18)";
 
 /**
  * Protocol Sweep, Area Sweep, Command Lab and Diagnostics are identification tools — they were

@@ -28,6 +28,13 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
   /// Set when a tap could not be delivered — the one failure worth a driver's attention.
   @Published private(set) var failure: String?
   @Published private(set) var applying: String?
+  /// The phone could not be asked. Kept apart from `failure`: that one is a tap that did not
+  /// land, this one is the reason the screen is empty.
+  @Published private(set) var unreachable = false
+  /// Whether the phone has answered at all, by reply or by pushed context. Without this an
+  /// empty list and an unanswered question look identical, which is how the first version of
+  /// this screen came to tell the user to do something they had already done.
+  @Published private(set) var answered = false
 
   private let defaults = UserDefaults.standard
   private let presetsKey = "cachedPresets"
@@ -55,18 +62,23 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
   /// have been added or a subscription bought since the last time it was open.
   func refresh() {
     guard WCSession.default.activationState == .activated else {
+      // Not silent: this is also what the "Try again" button calls, and a button that does
+      // nothing is worse than one that explains itself.
+      set(unreachable: true)
       return
     }
 
     WCSession.default.sendMessage(
       ["request": "state"],
       replyHandler: { [weak self] reply in
+        self?.set(unreachable: false)
         self?.store(reply)
       },
-      errorHandler: { error in
-        // Not surfaced: the cached list is already on screen and still correct. Only a tap
-        // that fails to arrive is worth saying out loud.
+      errorHandler: { [weak self] error in
         NSLog("WatchLink: state request failed — \(error.localizedDescription)")
+        // Only worth showing when there is nothing to show instead. With a cached list on
+        // screen the list is still right, and the driver does not need to hear about the link.
+        self?.set(unreachable: true)
       }
     )
   }
@@ -107,7 +119,21 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
       return
     }
 
+    // The phone pushes the list as application context, which the system holds for us and
+    // hands over on activation — so there is an answer here even when the phone cannot be
+    // reached right now.
+    let context = session.receivedApplicationContext
+    if !context.isEmpty {
+      store(context)
+    }
+
     refresh()
+  }
+
+  /// A push from the phone, sent whenever JS republishes the presets or the entitlement.
+  func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
+    set(unreachable: false)
+    store(context)
   }
 
   // MARK: - State
@@ -120,6 +146,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
       defaults.set(entitlement, forKey: entitlementKey)
     }
 
+    set(answered: true)
     render()
   }
 
@@ -172,5 +199,13 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
 
   private func set(applying: String?) {
     DispatchQueue.main.async { self.applying = applying }
+  }
+
+  private func set(unreachable: Bool) {
+    DispatchQueue.main.async { self.unreachable = unreachable }
+  }
+
+  private func set(answered: Bool) {
+    DispatchQueue.main.async { self.answered = answered }
   }
 }

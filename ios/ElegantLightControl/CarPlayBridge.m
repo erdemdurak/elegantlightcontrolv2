@@ -10,6 +10,7 @@
 //
 // Pure Objective-C so the Swift side needs no bridging header; it only posts a notification.
 @interface CarPlayBridge : RCTEventEmitter <RCTBridgeModule>
++ (void)announcePublishedState;
 @end
 
 @implementation CarPlayBridge
@@ -45,6 +46,7 @@ RCT_EXPORT_MODULE()
 RCT_EXPORT_METHOD(publishPresets : (NSString *)json)
 {
   [[NSUserDefaults standardUserDefaults] setObject:json forKey:@"carPlayPresets"];
+  [CarPlayBridge announcePublishedState];
 }
 
 // The free/paid split lives in src/billing/gate.ts. CarPlay and Siri write to the controller
@@ -53,6 +55,16 @@ RCT_EXPORT_METHOD(publishPresets : (NSString *)json)
 RCT_EXPORT_METHOD(publishEntitlement : (NSString *)json)
 {
   [[NSUserDefaults standardUserDefaults] setObject:json forKey:@"entitlement"];
+  [CarPlayBridge announcePublishedState];
+}
+
+// The watch cannot poll UserDefaults from the other side of the link, so WatchBridge listens
+// for this and pushes the new blobs over as application context. A notification rather than a
+// direct call for the reason at the top of this file: no bridging header.
++ (void)announcePublishedState
+{
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"ElegantLightStatePublished"
+                                                      object:nil];
 }
 
 - (void)handleCommand:(NSNotification *)note
