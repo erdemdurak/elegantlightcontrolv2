@@ -299,6 +299,11 @@ Free installs see the four free presets plus a locked row, mirroring CarPlay.
       `VALID` and no further: builds 15, 16 and 17 all sat undistributed, which is why the watch
       app appeared to be missing. `POST /v1/betaGroups/{id}/relationships/builds`, group
       `e33f2c4d-02d2-4e9c-8e6c-24928398b5ef`.
+- [ ] **6f.** Turkish is a plain lookup in three places — `src/i18n.ts`, `Strings.swift`,
+      `WatchStrings.swift` — and no i18n dependency, because the language cannot change while
+      the app runs. **`NativeModules.SettingsManager` is undefined under the New Architecture**;
+      the language comes from `Intl`. Developer screens, Siri phrases and preset names stay
+      English, each for a reason given in `src/i18n.ts`.
 - [ ] **6e.** Decide whether a complication is worth it. It would be display-only, like the
       CarPlay dashboard widget, so probably not.
 
