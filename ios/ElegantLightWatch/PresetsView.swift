@@ -21,7 +21,7 @@ struct PresetsView: View {
 
       if link.locked > 0 {
         // No button: the plans are on the phone and there is nothing useful to tap here.
-        Text("\(link.locked) more with a subscription")
+        Text(WS.t(.lockedCount, link.locked))
           .font(.footnote)
           .foregroundStyle(.secondary)
       }
@@ -32,7 +32,7 @@ struct PresetsView: View {
           .foregroundStyle(.orange)
       }
     }
-    .navigationTitle("Cabin")
+    .navigationTitle(WS.t(.title))
     .onAppear { link.refresh() }
   }
 
@@ -40,19 +40,19 @@ struct PresetsView: View {
   /// that guessed. Guessing sent the user to do something they had already done.
   @ViewBuilder private var empty: some View {
     if link.unreachable {
-      Text("Can't reach your iPhone. Keep it nearby, unlocked, with Elegant Light installed.")
+      Text(WS.t(.unreachable))
         .font(.footnote)
         .foregroundStyle(.orange)
 
-      Button("Try again") { link.refresh() }
+      Button(WS.t(.tryAgain)) { link.refresh() }
     } else if link.answered {
-      Text("Your iPhone has no presets yet. Open Elegant Light there once.")
+      Text(WS.t(.noPresets))
         .font(.footnote)
         .foregroundStyle(.secondary)
     } else {
       HStack(spacing: 8) {
         ProgressView()
-        Text("Asking your iPhone…")
+        Text(WS.t(.asking))
           .font(.footnote)
           .foregroundStyle(.secondary)
       }

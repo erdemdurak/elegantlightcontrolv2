@@ -65,6 +65,7 @@ import {
 } from "./src/ble/nativeBle";
 import { hexToHsv, hexToRgb, hsvToHex, hsvToRgb, vibrantSaturation } from "./src/utils/color";
 import { Paywall } from "./src/components/Paywall";
+import { t, tf } from "./src/i18n";
 import {
   MANAGE_URL,
   loadEntitlement,
@@ -104,10 +105,10 @@ type TabKey = "manual" | "presets" | "schedule" | "more";
 type IconName = "sliders" | "grid" | "clock" | "dots";
 
 const TABS: { key: TabKey; label: string; icon: IconName }[] = [
-  { key: "manual", label: "Manual", icon: "sliders" },
-  { key: "presets", label: "Presets", icon: "grid" },
-  { key: "schedule", label: "Schedule", icon: "clock" },
-  { key: "more", label: "More", icon: "dots" },
+  { key: "manual", label: t("tabManual"), icon: "sliders" },
+  { key: "presets", label: t("tabPresets"), icon: "grid" },
+  { key: "schedule", label: t("tabSchedule"), icon: "clock" },
+  { key: "more", label: t("tabMore"), icon: "dots" },
 ];
 
 function TabIcon({ name, color }: { name: IconName; color: string }) {
@@ -143,7 +144,7 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
   );
 }
 
-const BUILD_LABEL = "v2 · lenze-v103 · 1.9 (18)";
+const BUILD_LABEL = "v2 · lenze-v103 · 1.9 (20)";
 
 /**
  * Protocol Sweep, Area Sweep, Command Lab and Diagnostics are identification tools — they were
@@ -205,25 +206,25 @@ const modeOptions: AmbientMode[] = ["monochrome", "gradient", "strobe", "breathe
  * is there, so it displays as "Mono".
  */
 const modeLabels: Record<AmbientMode, string> = {
-  monochrome: "Mono",
-  gradient: "Gradient",
-  strobe: "Strobe",
-  breathe: "Breathe",
-  auto: "Auto",
+  monochrome: t("modeMono"),
+  gradient: t("modeGradient"),
+  strobe: t("modeStrobe"),
+  breathe: t("modeBreathe"),
+  auto: t("modeAuto"),
 };
 
 const speedLabels: Record<number, string> = {
-  1: "Extra Slow",
-  2: "Slow",
-  3: "Normal",
-  4: "Fast",
-  5: "Very Fast",
+  1: t("speedExtraSlow"),
+  2: t("speedSlow"),
+  3: t("speedNormal"),
+  4: t("speedFast"),
+  5: t("speedVeryFast"),
 };
 
 const targetOptions: Array<{ key: ControlTarget; label: string }> = [
-  { key: "area1", label: "Area 1" },
-  { key: "area2", label: "Area 2" },
-  { key: "both", label: "Both" },
+  { key: "area1", label: t("area1") },
+  { key: "area2", label: t("area2") },
+  { key: "both", label: t("areaBoth") },
 ];
 
 const defaultArea1: LightSettings = {
@@ -338,7 +339,7 @@ function getErrorMessage(error: unknown): string {
     return error;
   }
 
-  return "Unknown BLE error";
+  return t("unknownBleError");
 }
 
 /**
@@ -428,7 +429,7 @@ export default function App() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [tab, setTab] = useState<TabKey>("presets");
-  const [statusMessage, setStatusMessage] = useState("Ready. Scan for your controller.");
+  const [statusMessage, setStatusMessage] = useState(t("statusReady"));
 
   const [gattEntries, setGattEntries] = useState<GattEntry[]>([]);
   const [notifyLog, setNotifyLog] = useState<string[]>([]);
@@ -578,7 +579,7 @@ export default function App() {
           }
         }
       } catch {
-        setStatusMessage("Could not load saved state. Using defaults.");
+        setStatusMessage(t("statusLoadFailed"));
       } finally {
         setHydrated(true);
       }
@@ -751,7 +752,7 @@ export default function App() {
         setIsBusy(true);
         await getBle().sendArea(activeTarget, next);
       } catch (error) {
-        setStatusMessage(`Send failed: ${getErrorMessage(error)}`);
+        setStatusMessage(tf("statusSendFailed", { error: getErrorMessage(error) }));
       } finally {
         setIsBusy(false);
       }
@@ -774,7 +775,7 @@ export default function App() {
     setActiveTarget("both");
 
     if (!device) {
-      setStatusMessage(`${what} set — connect to send it.`);
+      setStatusMessage(tf("statusSetConnectToSend", { what }));
       return;
     }
 
@@ -796,8 +797,8 @@ export default function App() {
 
         setStatusMessage(
           canAddressAreas
-            ? `Applied ${what}.`
-            : `Applied ${what} — both strips show the Area 1 color until area addressing is found.`,
+            ? tf("statusApplied", { what })
+            : tf("statusAppliedBroadcast", { what }),
         );
       } catch (error) {
         setStatusMessage(`Send failed: ${getErrorMessage(error)}`);
@@ -864,7 +865,7 @@ export default function App() {
   /** Mirrors a preset across the cabin — vents get the doors' color and vice versa. */
   const handleSwapAreas = () => {
     setActiveThemeId(null);
-    applyPair(area2, area1, "Swapped areas");
+    applyPair(area2, area1, t("statusSwapped"));
   };
 
   const handleAddGradientColor = () => {
@@ -872,17 +873,17 @@ export default function App() {
     const existing = activeSettings.gradientColors;
 
     if (existing.includes(next)) {
-      setStatusMessage("That color is already in the gradient.");
+      setStatusMessage(t("statusColorInGradient"));
       return;
     }
 
     if (existing.length >= MAX_GRADIENT_COLORS) {
-      setStatusMessage(`A gradient holds up to ${MAX_GRADIENT_COLORS} colors.`);
+      setStatusMessage(tf("statusGradientFull", { max: MAX_GRADIENT_COLORS }));
       return;
     }
 
     applyToActive(normalizeLight({ ...activeSettings, gradientColors: [...existing, next] }), true);
-    setStatusMessage(`Added ${next} to the gradient.`);
+    setStatusMessage(tf("statusGradientAdded", { color: next }));
   };
 
   const handleRemoveGradientColor = (color: string) => {
@@ -925,7 +926,7 @@ export default function App() {
     ble.setDisconnectListener(() => {
       setDevice(null);
       setGattEntries([]);
-      setStatusMessage("Controller disconnected — looking for it again...");
+      setStatusMessage(t("statusDisconnected"));
     });
 
     return () => ble.setDisconnectListener(null);
@@ -940,7 +941,7 @@ export default function App() {
     (command: SiriCommand) => {
       if (!device) {
         pendingSiriRef.current = command;
-        setStatusMessage("Siri command queued — connecting...");
+        setStatusMessage(t("statusSiriQueued"));
         return;
       }
 
@@ -959,7 +960,7 @@ export default function App() {
         const next2 = normalizeLight({ ...area2, brightness: level });
 
         if (target === "both") {
-          applyPair(next1, next2, `brightness ${level}%`);
+          applyPair(next1, next2, tf("brightnessWhat", { level }));
           return;
         }
 
@@ -970,7 +971,7 @@ export default function App() {
           setArea2(next);
         }
         void getBle().sendArea(target, next);
-        setStatusMessage(`Siri: brightness ${level}% on ${target}.`);
+        setStatusMessage(tf("statusSiriBrightness", { level, target }));
         return;
       }
 
@@ -998,7 +999,7 @@ export default function App() {
           setArea2(next);
         }
         void getBle().sendArea(target, next);
-        setStatusMessage(`Siri: ${mode} on ${target}.`);
+        setStatusMessage(tf("statusSiriMode", { mode, target }));
         return;
       }
 
@@ -1006,9 +1007,9 @@ export default function App() {
         void (async () => {
           try {
             await getBle().setPower(command.value === "on");
-            setStatusMessage(`Lights ${command.value}.`);
+            setStatusMessage(tf("statusLights", { state: command.value }));
           } catch (error) {
-            setStatusMessage(`Power failed: ${getErrorMessage(error)}`);
+            setStatusMessage(tf("statusPowerFailed", { error: getErrorMessage(error) }));
           }
         })();
         return;
@@ -1034,7 +1035,7 @@ export default function App() {
         setArea2(next);
       }
       void getBle().sendArea(command.area, next);
-      setStatusMessage(`Siri: ${normalizeHex(command.value)} on ${command.area}.`);
+      setStatusMessage(tf("statusSiriColor", { color: normalizeHex(command.value), area: command.area }));
     },
     // `locked` is in here so a purchase made while the app is open reaches the Siri path too;
     // without it this closure would keep sending the buyer to the plans for the rest of the
@@ -1127,7 +1128,7 @@ export default function App() {
         return;
       }
 
-      setStatusMessage("Looking for the controller...");
+      setStatusMessage(t("statusLooking"));
 
       // Try the identifier before the scan. Anything already holding the controller open — the
       // native writer after a CarPlay tap, or iOS having restored that connection in the
@@ -1157,7 +1158,7 @@ export default function App() {
 
         cancelled = true;
         ble.stopScan();
-        setStatusMessage("Controller not found — tap Scan to connect.");
+        setStatusMessage(t("statusNotFound"));
       }, 20000);
     })();
 
@@ -1426,14 +1427,14 @@ export default function App() {
       return;
     }
 
-    const name = customName.trim() || `Custom ${customPresets.length + 1}`;
+    const name = customName.trim() || tf("customDefaultName", { n: customPresets.length + 1 });
 
     setCustomPresets((prev) => [
       { id: `custom-${Date.now()}`, name, area1: { ...area1 }, area2: { ...area2 } },
       ...prev,
     ]);
     setCustomName("");
-    setStatusMessage(`Saved "${name}".`);
+    setStatusMessage(tf("statusSavedName", { name }));
   };
 
   const handleApplyCustomPreset = (preset: CustomPreset) => {
@@ -1451,18 +1452,18 @@ export default function App() {
   };
 
   const handleRestorePurchases = async () => {
-    setRestoreNote("Checking with the store...");
+    setRestoreNote(t("storeChecking"));
 
     try {
       const result = await restorePurchases();
       setEntitlement(result);
       setRestoreNote(
         result.unlocked
-          ? "Purchase restored."
-          : "No purchase found on this account.",
+          ? t("storeRestored")
+          : t("storeNoPurchase"),
       );
     } catch {
-      setRestoreNote("Could not reach the store.");
+      setRestoreNote(t("storeUnreachable"));
     }
   };
 
@@ -1615,12 +1616,12 @@ export default function App() {
     try {
       const granted = await ble.requestPermissions();
       if (!granted) {
-        setStatusMessage("Bluetooth permissions were denied.");
+        setStatusMessage(t("statusBluetoothDenied"));
         return;
       }
 
       await ble.ensureReady();
-      setStatusMessage("Scanning...");
+      setStatusMessage(t("statusScanning"));
       setScanResults([]);
       setIsScanning(true);
 
@@ -1646,7 +1647,7 @@ export default function App() {
   const handleStopScan = () => {
     getBle().stopScan();
     setIsScanning(false);
-    setStatusMessage("Scan stopped.");
+    setStatusMessage(t("statusScanStopped"));
   };
 
   const handleConnect = async (targetDevice: Device) => {
@@ -1660,7 +1661,7 @@ export default function App() {
       setIsConnecting(true);
       ble.stopScan();
       setIsScanning(false);
-      setStatusMessage(`Connecting to ${targetDevice.name ?? targetDevice.id}...`);
+      setStatusMessage(tf("statusConnectingTo", { name: targetDevice.name ?? targetDevice.id }));
 
       const connected = await ble.connect(targetDevice.id);
       setDevice(connected);
@@ -1702,10 +1703,10 @@ export default function App() {
       });
 
       setStatusMessage(
-        `Connected. ${table.length} characteristics, ${subscribed} notify subscriptions, ${plan.length} sweep steps.`,
+        tf("statusConnectedSummary", { chars: table.length, subs: subscribed, steps: plan.length }),
       );
     } catch (error) {
-      setStatusMessage(`Connect failed: ${getErrorMessage(error)}`);
+      setStatusMessage(tf("statusConnectFailed", { error: getErrorMessage(error) }));
     } finally {
       setIsConnecting(false);
     }
@@ -1715,7 +1716,7 @@ export default function App() {
     try {
       await getBle().disconnect();
     } catch (error) {
-      setStatusMessage(`Disconnect failed: ${getErrorMessage(error)}`);
+      setStatusMessage(tf("statusDisconnectFailed", { error: getErrorMessage(error) }));
     } finally {
       setDevice(null);
       setGattEntries([]);
@@ -1726,7 +1727,7 @@ export default function App() {
       setNotifyLog([]);
       // Hand the radio back so a CarPlay tap still reaches the lights.
       setNativeSuppressed(false);
-      setStatusMessage("Disconnected.");
+      setStatusMessage(t("statusDisconnectedPlain"));
     }
   };
 
@@ -2035,12 +2036,12 @@ export default function App() {
     const next = normalizeHex(currentColor);
 
     if (builtInColors.has(next)) {
-      setStatusMessage(`${next} is already a built-in color.`);
+      setStatusMessage(tf("statusColorBuiltIn", { color: next }));
       return;
     }
 
     setSavedPalette((prev) => (prev.includes(next) ? prev : [next, ...prev].slice(0, 20)));
-    setStatusMessage(`Saved ${next}.`);
+    setStatusMessage(tf("statusColorSaved", { color: next }));
   };
 
   const currentStep = sweepIndex >= 0 ? sweepPlan[sweepIndex] : null;
@@ -2062,7 +2063,7 @@ export default function App() {
         <View style={styles.slotHeader}>
           <Text style={styles.stepCounter}>
             {slot.name}
-            {active ? "  · now" : ""}
+            {active ? t("nowMarker") : ""}
           </Text>
           <View style={styles.slotClock}>
             <Pressable
@@ -2090,7 +2091,7 @@ export default function App() {
               <View style={[styles.areaSwatch, { backgroundColor: hex }]} />
               <View style={styles.areaTextWrap}>
                 <Text style={styles.areaLabel}>
-                  {key === "area1" ? "Area 1 · doors" : "Area 2 · vents"}
+                  {key === "area1" ? t("area1Doors") : t("area2Vents")}
                 </Text>
                 <Text style={styles.areaValue}>
                   {normalizeHex(hex)} · {Math.round(settings.brightness)}% · {settings.mode}
@@ -2105,10 +2106,10 @@ export default function App() {
             style={styles.actionButton}
             onPress={() => {
               updateSlot(slot.id, { area1, area2 });
-              setStatusMessage(`${slot.name} saved from the current cabin.`);
+              setStatusMessage(tf("statusSlotSaved", { name: slot.name }));
             }}
           >
-            <Text style={styles.actionText}>Save Current</Text>
+            <Text style={styles.actionText}>{t("saveCurrent")}</Text>
           </Pressable>
           <Pressable
             style={styles.actionButtonSecondary}
@@ -2117,7 +2118,7 @@ export default function App() {
               applyPair(normalizeLight(slot.area1), normalizeLight(slot.area2), slot.name);
             }}
           >
-            <Text style={styles.actionText}>Apply Now</Text>
+            <Text style={styles.actionText}>{t("applyNow")}</Text>
           </Pressable>
         </View>
       </View>
@@ -2132,7 +2133,7 @@ export default function App() {
     if (devTapsRef.current >= DEV_TOOLS_TAPS) {
       devTapsRef.current = 0;
       setDevToolsVisible(true);
-      setStatusMessage("Developer tools unlocked.");
+      setStatusMessage(t("statusDevUnlocked"));
     }
   };
 
@@ -2149,7 +2150,7 @@ export default function App() {
   const renderLockNotice = (what: string) => (
     <Pressable style={styles.lockNotice} onPress={() => setShowPlans(true)}>
       <Text style={styles.lockNoticeText}>{what}</Text>
-      <Text style={styles.lockNoticeAction}>See plans ›</Text>
+      <Text style={styles.lockNoticeAction}>{t("seePlansArrow")}</Text>
     </Pressable>
   );
 
@@ -2266,8 +2267,8 @@ export default function App() {
         scrollEnabled={!pickerActive}
       >
         <View style={styles.heroCard}>
-          <Text style={styles.heroTitle}>{device ? "Connected" : "Not Connected"}</Text>
-          <Text style={styles.heroSubtitle}>{device?.name ?? device?.id ?? "No controller"}</Text>
+          <Text style={styles.heroTitle}>{device ? t("connected") : t("notConnected")}</Text>
+          <Text style={styles.heroSubtitle}>{device?.name ?? device?.id ?? t("noController")}</Text>
           <Pressable onPress={handleBuildStampTap}>
             <Text style={styles.buildStamp}>Build: {BUILD_LABEL}</Text>
           </Pressable>
@@ -2285,7 +2286,7 @@ export default function App() {
               }}
             >
               <Text style={styles.actionText}>
-                {isScanning ? "Scanning..." : isConnecting ? "Connecting..." : "Scan"}
+                {isScanning ? t("statusScanning") : isConnecting ? t("statusConnecting") : t("scan")}
               </Text>
             </Pressable>
           )}
@@ -2298,8 +2299,8 @@ export default function App() {
               </Text>
               <Text style={canAddressAreas ? styles.heroLocked : styles.heroWarn}>
                 {canAddressAreas
-                  ? `Areas: ${lockedProfile.zoneVariantLabel}`
-                  : "Areas: not identified — both strips change together"}
+                  ? tf("areasLabel", { label: lockedProfile.zoneVariantLabel ?? "" })
+                  : t("areasNotIdentified")}
               </Text>
             </>
           ) : null}
@@ -2307,16 +2308,16 @@ export default function App() {
 
         {tab === "more" ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Connect</Text>
+          <Text style={styles.sectionTitle}>{t("connect")}</Text>
           <View style={styles.row}>
             <Pressable style={styles.actionButton} onPress={() => void handleStartScan()}>
-              <Text style={styles.actionText}>Scan</Text>
+              <Text style={styles.actionText}>{t("scan")}</Text>
             </Pressable>
             <Pressable style={styles.actionButtonSecondary} onPress={handleStopScan}>
-              <Text style={styles.actionText}>Stop</Text>
+              <Text style={styles.actionText}>{t("stop")}</Text>
             </Pressable>
             <Pressable style={styles.actionButtonSecondary} onPress={() => void handleDisconnect()}>
-              <Text style={styles.actionText}>Disconnect</Text>
+              <Text style={styles.actionText}>{t("disconnect")}</Text>
             </Pressable>
           </View>
 
@@ -2330,7 +2331,7 @@ export default function App() {
                 disabled={isConnecting}
                 onPress={() => void handleConnect(scanned)}
               >
-                <Text style={styles.deviceTitle}>{scanned.name ?? "Unnamed Device"}</Text>
+                <Text style={styles.deviceTitle}>{scanned.name ?? t("unnamedDevice")}</Text>
                 <Text style={styles.deviceMeta}>{scanned.id}</Text>
               </Pressable>
             ))}
@@ -2621,7 +2622,7 @@ export default function App() {
 
         {tab === "presets" ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Presets</Text>
+          <Text style={styles.sectionTitle}>{t("presetsTitle")}</Text>
 
           <InteriorPreview
             area1Color={area1Color}
@@ -2634,8 +2635,8 @@ export default function App() {
               the thing most often wanted straight after tapping a preset, and Light Control is
               several sections further down. It drives whichever area the chips above select. */}
           <Text style={styles.sliderLabel}>
-            Brightness ({Math.round(activeSettings.brightness)}%) ·{" "}
-            {activeTarget === "area1" ? "doors" : activeTarget === "area2" ? "vents" : "both areas"}
+            {tf("brightnessLabel", { pct: Math.round(activeSettings.brightness) })} ·{" "}
+            {activeTarget === "area1" ? t("doors") : activeTarget === "area2" ? t("vents") : t("bothAreas")}
           </Text>
           <Slider
             minimumValue={0}
@@ -2675,13 +2676,13 @@ export default function App() {
           </View>
           <View style={styles.row}>
             <Pressable style={styles.actionButton} onPress={handleSwapAreas}>
-              <Text style={styles.actionText}>⇄ Swap Areas</Text>
+              <Text style={styles.actionText}>{t("swapAreas")}</Text>
             </Pressable>
           </View>
 
           <Text style={styles.helperText}>
             {BUILT_IN_THEMES.find((theme) => theme.id === activeThemeId)?.hint ??
-              "Each preset sets both areas at once. Left half of the chip is the door lines, right half the vents."}
+              t("presetsHint")}
           </Text>
 
           {locked ? (
@@ -2695,7 +2696,7 @@ export default function App() {
 
         {tab === "manual" ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Light Control</Text>
+          <Text style={styles.sectionTitle}>{t("lightControlTitle")}</Text>
 
           <View style={styles.row}>
             {targetOptions.map((option) => (
@@ -2715,7 +2716,7 @@ export default function App() {
               </Pressable>
             ))}
             <Pressable style={styles.zoneButton} onPress={handleSwapAreas}>
-              <Text style={styles.zoneButtonText}>⇄ Swap</Text>
+              <Text style={styles.zoneButtonText}>{t("swap")}</Text>
             </Pressable>
           </View>
 
@@ -2726,17 +2727,14 @@ export default function App() {
             see — see devToolsVisible.
           */}
           {device && !canAddressAreas ? (
-            <Text style={styles.warnText}>
-              This controller has not told us how to address each area, so commands go to both
-              strips together.
-            </Text>
+            <Text style={styles.warnText}>{t("helpAreasUnaddressed")}</Text>
           ) : null}
 
           <View style={styles.areaRow}>
             <View style={[styles.areaCard, activeTarget !== "area2" ? styles.areaCardActive : null]}>
               <View style={[styles.areaSwatch, { backgroundColor: area1Color }]} />
               <View style={styles.areaTextWrap}>
-                <Text style={styles.areaLabel}>Area 1</Text>
+                <Text style={styles.areaLabel}>{t("area1")}</Text>
                 <Text style={styles.areaValue}>
                   {normalizeHex(area1Color)} · {Math.round(area1.brightness)}%
                 </Text>
@@ -2745,7 +2743,7 @@ export default function App() {
             <View style={[styles.areaCard, activeTarget !== "area1" ? styles.areaCardActive : null]}>
               <View style={[styles.areaSwatch, { backgroundColor: area2Color }]} />
               <View style={styles.areaTextWrap}>
-                <Text style={styles.areaLabel}>Area 2</Text>
+                <Text style={styles.areaLabel}>{t("area2")}</Text>
                 <Text style={styles.areaValue}>
                   {normalizeHex(area2Color)} · {Math.round(area2.brightness)}%
                 </Text>
@@ -2753,7 +2751,9 @@ export default function App() {
             </View>
           </View>
 
-          <Text style={styles.sliderLabel}>Brightness ({Math.round(activeSettings.brightness)}%)</Text>
+          <Text style={styles.sliderLabel}>
+            {tf("brightnessLabel", { pct: Math.round(activeSettings.brightness) })}
+          </Text>
           <Slider
             minimumValue={0}
             maximumValue={100}
@@ -2792,19 +2792,13 @@ export default function App() {
           ) : null}
           <View style={styles.row}>
             <Pressable style={styles.actionButton} onPress={handleSavePaletteColor}>
-              <Text style={styles.actionText}>+ Save Current Color</Text>
+              <Text style={styles.actionText}>{t("saveCurrentColor")}</Text>
             </Pressable>
           </View>
-          <Text style={styles.helperText}>
-            Built-in colors above the line, yours below. Long-press one of yours to remove it.
-          </Text>
+          <Text style={styles.helperText}>{t("helpSwatches")}</Text>
 
-          <Text style={styles.sliderLabel}>Mode</Text>
-          <Text style={styles.helperText}>
-            Breathe and auto run on the controller and keep going with the app closed — breathe
-            keeps your color, auto uses the chip's own palette. Gradient and strobe are
-            computed on the phone, so they use your colors but need the app running.
-          </Text>
+          <Text style={styles.sliderLabel}>{t("modeLabel")}</Text>
+          <Text style={styles.helperText}>{t("helpModes")}</Text>
           <View style={styles.row}>
             {modeOptions.map((mode) => {
               const paid = locked && !isModeFree(mode);
@@ -2828,10 +2822,8 @@ export default function App() {
           {activeSettings.mode === "gradient" ? (
             <View style={styles.gradientBlock}>
               <Text style={styles.helperText}>
-                The phone cycles these colors and fades between them. Tap a chip to remove it.
-                {activeSettings.gradientColors.length < 2
-                  ? " Add at least 2 colors to start."
-                  : ""}
+                {t("helpGradient")}
+                {activeSettings.gradientColors.length < 2 ? " " + t("gradientNeedsTwo") : ""}
               </Text>
               <View style={styles.row}>
                 {activeSettings.gradientColors.map((color) => (
@@ -2845,7 +2837,7 @@ export default function App() {
                 ))}
               </View>
               <Pressable style={styles.actionButton} onPress={handleAddGradientColor}>
-                <Text style={styles.actionText}>Add Current Color</Text>
+                <Text style={styles.actionText}>{t("addCurrentColor")}</Text>
               </Pressable>
             </View>
           ) : null}
@@ -2853,10 +2845,7 @@ export default function App() {
           <Text style={styles.sliderLabel}>
             Effect Speed: {speedLabels[activeSettings.speed]}
           </Text>
-          <Text style={styles.helperText}>
-            Drives gradient and strobe on the phone, and is sent to the controller for breathe
-            and auto.
-          </Text>
+          <Text style={styles.helperText}>{t("helpSpeed")}</Text>
           <Slider
             minimumValue={1}
             maximumValue={5}
@@ -2876,18 +2865,13 @@ export default function App() {
         ) : null}
 
         {tab === "schedule" && locked
-          ? renderLockNotice("Set the cabin by the hour")
+          ? renderLockNotice(t("scheduleSubtitle"))
           : null}
 
         {tab === "schedule" ? (
         <View style={[styles.card, locked ? styles.cardLocked : null]}>
-          <Text style={styles.sectionTitle}>Schedule</Text>
-          <Text style={styles.helperText}>
-            Three intervals. Each stores both areas in full — color, brightness and mode — and
-            runs from its start time until the next one begins, the last wrapping past midnight.
-            Set the cabin up in Light Control, then Save Current on the interval you want it on.
-            Applied once each time the app connects.
-          </Text>
+          <Text style={styles.sectionTitle}>{t("scheduleTitle")}</Text>
+          <Text style={styles.helperText}>{t("helpSchedule")}</Text>
 
           <View style={styles.row}>
             <Pressable
@@ -2895,11 +2879,11 @@ export default function App() {
               onPress={handleToggleSchedule}
             >
               <Text style={styles.modeText}>
-                {autoDayNight ? "✓ Automatic on connect" : "Automatic on connect"}
+                {autoDayNight ? t("scheduleOn") : t("scheduleOff")}
               </Text>
             </Pressable>
             {rotateMinutes ? (
-              <Text style={styles.warnText}>Closed — Preset Cycle is running</Text>
+              <Text style={styles.warnText}>{t("scheduleClosedByCycle")}</Text>
             ) : null}
           </View>
 
@@ -2909,18 +2893,18 @@ export default function App() {
         ) : null}
 
         {tab === "schedule" && locked
-          ? renderLockNotice("Fade through presets on a timer")
+          ? renderLockNotice(t("cycleSubtitle"))
           : null}
 
         {tab === "schedule" ? (
         <View style={[styles.card, locked ? styles.cardLocked : null]}>
-          <Text style={styles.sectionTitle}>Preset Cycle</Text>
+          <Text style={styles.sectionTitle}>{t("cycleTitle")}</Text>
           <Text style={styles.helperText}>
-            Step through a handful of presets on a timer, fading from one to the next over
-            about {Math.round(CROSSFADE_MS / 1000)} seconds. Pick up to {MAX_CYCLE_PRESETS};
-            with none picked it runs through all {BUILT_IN_THEMES.length}. It uses the app's own
-            clock, so it only advances while the app is open, and it overrides the schedule once
-            it starts.
+            {tf("helpCycle", {
+              seconds: Math.round(CROSSFADE_MS / 1000),
+              max: MAX_CYCLE_PRESETS,
+              all: BUILT_IN_THEMES.length,
+            })}
           </Text>
 
           <View style={styles.grid}>
@@ -2953,10 +2937,10 @@ export default function App() {
 
           <Text style={styles.sectionSubtitle}>
             {cycleThemeIds.length > 0
-              ? `${cycleThemeIds.length} of ${MAX_CYCLE_PRESETS} picked`
-              : `All ${BUILT_IN_THEMES.length} presets`}
+              ? tf("cyclePicked", { n: cycleThemeIds.length, max: MAX_CYCLE_PRESETS })
+              : tf("cycleAll", { n: BUILT_IN_THEMES.length })}
             {" · "}
-            {rotateMinutes ? `every ${rotateMinutes} min` : "cycle off"}
+            {rotateMinutes ? tf("cycleEvery", { n: rotateMinutes }) : t("cycleOff")}
           </Text>
           <Slider
             minimumValue={0}
@@ -2986,28 +2970,25 @@ export default function App() {
             >
               <Text style={styles.modeText}>
                 {rotateMinutes
-                  ? "✓ Cycling — tap to stop"
-                  : `Start cycling every ${DEFAULT_CYCLE_MINUTES} min`}
+                  ? t("cycleOn")
+                  : tf("cycleStart", { n: DEFAULT_CYCLE_MINUTES })}
               </Text>
             </Pressable>
             {autoDayNight ? (
-              <Text style={styles.warnText}>Closed — the Schedule is running</Text>
+              <Text style={styles.warnText}>{t("cycleClosedBySchedule")}</Text>
             ) : null}
           </View>
         </View>
         ) : null}
 
         {tab === "presets" && locked
-          ? renderLockNotice("Save cabins of your own")
+          ? renderLockNotice(t("customPresetsSubtitle"))
           : null}
 
         {tab === "presets" ? (
         <View style={[styles.card, locked ? styles.cardLocked : null]}>
-          <Text style={styles.sectionTitle}>Custom Presets</Text>
-          <Text style={styles.helperText}>
-            Build a cabin here — tap an area, pick its color — then name it and save. It stores
-            both colors, both brightness levels and the mode, and comes back in one tap.
-          </Text>
+          <Text style={styles.sectionTitle}>{t("customPresetsTitle")}</Text>
+          <Text style={styles.helperText}>{t("helpCustomPresets")}</Text>
 
           <InteriorPreview
             area1Color={area1Color}
@@ -3030,7 +3011,7 @@ export default function App() {
             >
               <View style={[styles.customNowDot, { backgroundColor: area1Color }]} />
               <View style={styles.customNowText}>
-                <Text style={styles.customNowLabel}>Doors & console</Text>
+                <Text style={styles.customNowLabel}>{t("doorsAndConsole")}</Text>
                 <Text style={styles.customNowValue}>
                   {area1Color.toUpperCase()} · {area1.brightness}%
                 </Text>
@@ -3045,7 +3026,7 @@ export default function App() {
             >
               <View style={[styles.customNowDot, { backgroundColor: area2Color }]} />
               <View style={styles.customNowText}>
-                <Text style={styles.customNowLabel}>Vents & tweeters</Text>
+                <Text style={styles.customNowLabel}>{t("ventsAndTweeters")}</Text>
                 <Text style={styles.customNowValue}>
                   {area2Color.toUpperCase()} · {area2.brightness}%
                 </Text>
@@ -3062,17 +3043,17 @@ export default function App() {
               style={styles.customNameInput}
               value={customName}
               onChangeText={setCustomName}
-              placeholder="Name this cabin"
+              placeholder={t("nameThisCabin")}
               placeholderTextColor="#5C6B8A"
               maxLength={24}
             />
             <Pressable style={styles.customSaveButton} onPress={handleSaveCustomPreset}>
-              <Text style={styles.modeText}>Save Current</Text>
+              <Text style={styles.modeText}>{t("saveCurrent")}</Text>
             </Pressable>
           </View>
 
           {customPresets.length === 0 ? (
-            <Text style={styles.helperText}>Nothing saved yet.</Text>
+            <Text style={styles.helperText}>{t("nothingSavedYet")}</Text>
           ) : (
             <View style={styles.grid}>
               {customPresets.map((preset) => (
@@ -3104,46 +3085,43 @@ export default function App() {
           )}
 
           {customPresets.length > 0 ? (
-            <Text style={styles.helperText}>Hold a preset to delete it.</Text>
+            <Text style={styles.helperText}>{t("holdToDelete")}</Text>
           ) : null}
         </View>
         ) : null}
 
         {tab === "more" ? (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Subscription</Text>
+          <Text style={styles.sectionTitle}>{t("subscriptionTitle")}</Text>
           <Text style={styles.helperText}>
             {locked
-              ? "Free as it stands: the cabin, color, brightness, power and four presets. A subscription adds the other twelve presets, the effect modes, your own saved cabins, the schedule, the cycle, Siri and CarPlay."
+              ? t("subscriptionFree")
               : entitlement.source === "legacy"
-              ? "You have the full app for free — it was yours before subscriptions existed, and it stays that way."
+              ? t("subscriptionGrandfathered")
               : entitlement.source === "cache"
-                ? "Active. The store could not be reached just now, so this is the last answer it gave."
+                ? t("subscriptionStale")
                 : entitlement.source === "unavailable"
-                  ? "Open for now. The store has no plans on sale yet, so nothing is charged; this is checked again each time the app starts."
-                  : "Active. Thank you for supporting the app."}
+                  ? t("subscriptionNoProducts")
+                  : t("subscriptionActive")}
           </Text>
 
           <View style={styles.row}>
             <Pressable style={styles.modeButton} onPress={() => void handleRestorePurchases()}>
-              <Text style={styles.modeText}>Restore Purchases</Text>
+              <Text style={styles.modeText}>{t("restorePurchases")}</Text>
             </Pressable>
             <Pressable style={styles.modeButton} onPress={() => setShowPlans(true)}>
               <Text style={styles.modeText}>
-                {locked || entitlement.source === "legacy" ? "See Plans" : "Plans"}
+                {locked || entitlement.source === "legacy" ? t("seePlans") : t("plans")}
               </Text>
             </Pressable>
             <Pressable style={styles.modeButton} onPress={() => void Linking.openURL(MANAGE_URL)}>
-              <Text style={styles.modeText}>Manage</Text>
+              <Text style={styles.modeText}>{t("manage")}</Text>
             </Pressable>
           </View>
 
           {restoreNote ? <Text style={styles.helperText}>{restoreNote}</Text> : null}
 
-          <Text style={styles.helperText}>
-            Manage opens your store account, which is the only place a subscription can be
-            canceled. Restore brings a purchase back after reinstalling or on a new device.
-          </Text>
+          <Text style={styles.helperText}>{t("helpSubscriptionManage")}</Text>
         </View>
         ) : null}
 
@@ -3154,56 +3132,43 @@ export default function App() {
           </Pressable>
 
           {locked ? (
-            <Text style={styles.helperText}>
-              Siri and CarPlay carry the four free presets, power, color and brightness. The
-              rest ask for a subscription when spoken.
-            </Text>
+            <Text style={styles.helperText}>{t("helpSiriLocked")}</Text>
           ) : null}
 
           {showVoice ? (
             <>
-              <Text style={styles.helperText}>
-                Say “Hey Siri” first. The app opens to perform the command, then applies it — a
-                second or two of delay is it reconnecting, not a fault.
-              </Text>
+              <Text style={styles.helperText}>{t("helpSiriIntro")}</Text>
 
               <Text style={styles.helperText}>
                 Every command is “{APP_SPOKEN_NAME}” followed by what you want — one shape for
                 all four.
               </Text>
 
-              <Text style={styles.sectionSubtitle}>Color</Text>
+              <Text style={styles.sectionSubtitle}>{t("siriColor")}</Text>
               <Text style={styles.monoLine}>{APP_SPOKEN_NAME} «color»</Text>
               <Text style={styles.helperText}>{SIRI_COLOR_NAMES.join(" · ")}</Text>
 
-              <Text style={styles.sectionSubtitle}>Preset</Text>
+              <Text style={styles.sectionSubtitle}>{t("siriPreset")}</Text>
               <Text style={styles.monoLine}>{APP_SPOKEN_NAME} «preset»</Text>
               <Text style={styles.helperText}>
                 {BUILT_IN_THEMES.map((theme) => theme.name).join(" · ")}
               </Text>
 
-              <Text style={styles.sectionSubtitle}>Mode</Text>
+              <Text style={styles.sectionSubtitle}>{t("siriMode")}</Text>
               <Text style={styles.monoLine}>{APP_SPOKEN_NAME} «mode»</Text>
               <Text style={styles.helperText}>
                 {modeOptions.map((mode) => SIRI_MODE_NAMES[mode] ?? mode).join(" · ")}
               </Text>
 
-              <Text style={styles.sectionSubtitle}>Power</Text>
+              <Text style={styles.sectionSubtitle}>{t("siriPower")}</Text>
               <Text style={styles.monoLine}>{APP_SPOKEN_NAME} on</Text>
               <Text style={styles.monoLine}>{APP_SPOKEN_NAME} off</Text>
 
-              <Text style={styles.sectionSubtitle}>Brightness</Text>
-              <Text style={styles.helperText}>
-                No spoken phrase — a number cannot appear in a Siri shortcut phrase. Use the
-                Shortcuts app action “Set Light Brightness”, which is also where the
-                CarPlay-connect automation lives.
-              </Text>
+              <Text style={styles.sectionSubtitle}>{t("siriBrightness")}</Text>
+              <Text style={styles.helperText}>{t("helpSiriBrightness")}</Text>
 
-              <Text style={styles.sectionSubtitle}>If Siri does not respond</Text>
-              <Text style={styles.helperText}>
-                Check Settings → Siri → Language is English. The phrases are built as English
-                text, so another language will not match however clearly you say them.
-              </Text>
+              <Text style={styles.sectionSubtitle}>{t("siriNoResponse")}</Text>
+              <Text style={styles.helperText}>{t("helpSiriLanguage")}</Text>
             </>
           ) : null}
         </View>

@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Dimensions, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { ControlTarget } from "../types";
+import { t } from "../i18n";
 
 /**
  * Live preview of the two zones, drawn on a photo of the actual cabin.
@@ -77,14 +78,14 @@ function InteriorPreviewBase({
           onPress={() => onSelectArea?.("area1")}
         >
           <View style={[styles.dot, { backgroundColor: area1Color }]} />
-          <Text style={[styles.chipText, !a1Active && styles.chipMuted]}>Area 1 · doors</Text>
+          <Text style={[styles.chipText, !a1Active && styles.chipMuted]}>{t("area1Doors")}</Text>
         </Pressable>
         <Pressable
           style={[styles.chip, a2Active && styles.chipActive]}
           onPress={() => onSelectArea?.("area2")}
         >
           <View style={[styles.dot, { backgroundColor: area2Color }]} />
-          <Text style={[styles.chipText, !a2Active && styles.chipMuted]}>Area 2 · vents</Text>
+          <Text style={[styles.chipText, !a2Active && styles.chipMuted]}>{t("area2Vents")}</Text>
         </Pressable>
       </View>
       )}

@@ -60,19 +60,19 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     // distinguishable only by name. CPListItem images are drawn as-is, which is how audio apps
     // show album art, so the real colors survive here.
     let presets = makePresetsTemplate()
-    presets.tabTitle = "Presets"
+    presets.tabTitle = S.t(.tabPresets)
     presets.tabImage = UIImage(systemName: "paintpalette")
 
     let colors = makeColorsTemplate()
-    colors.tabTitle = "Colors"
+    colors.tabTitle = S.t(.tabColors)
     colors.tabImage = UIImage(systemName: "circle.hexagongrid.fill")
 
-    let control = CPListTemplate(title: "Control", sections: Self.controlSections())
-    control.tabTitle = "Control"
+    let control = CPListTemplate(title: S.t(.tabControl), sections: Self.controlSections())
+    control.tabTitle = S.t(.tabControl)
     control.tabImage = UIImage(systemName: "slider.horizontal.3")
 
     let voice = makeVoiceTemplate()
-    voice.tabTitle = "Voice"
+    voice.tabTitle = S.t(.tabVoice)
     voice.tabImage = UIImage(systemName: "mic")
 
     return CPTabBarTemplate(templates: [presets, colors, control, voice])
@@ -100,7 +100,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     let locked = all.count - owned.count
     let rows = owned.map { Self.presetRow($0) } + (locked > 0 ? [Self.lockedRow(locked)] : [])
 
-    return paged(title: "Presets", rows: rows, moreTitle: "More presets")
+    return paged(title: S.t(.tabPresets), rows: rows, moreTitle: S.t(.morePresets))
   }
 
   /**
@@ -149,7 +149,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
   private static func lockedRow(_ count: Int) -> CPListItem {
     CPListItem(
       text: "\(count) more with a subscription",
-      detailText: "Open Elegant Light on your phone"
+      detailText: S.t(.openOnPhone)
     )
   }
 
@@ -184,7 +184,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
       Self.colorRow(name: option.spokenName, hex: option.hex)
     }
 
-    return paged(title: "Colors", rows: rows, moreTitle: "More colors")
+    return paged(title: S.t(.tabColors), rows: rows, moreTitle: S.t(.moreColors))
   }
 
   private static func colorRow(name: String, hex: String) -> CPListItem {
@@ -218,19 +218,19 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     let categories: [(pattern: String, detail: String, screen: String, words: [String])] = [
       (
         "«color»", "\(LightColorOption.allCases.count) colors — red, teal, warm white…",
-        "Colors", LightColorOption.allCases.map(\.spokenName)
+        S.t(.voiceColors), LightColorOption.allCases.map(\.spokenName)
       ),
       (
         "«preset»", "\(LightPresetOption.allCases.count) presets — Burmester, Night Drive…",
-        "Presets", LightPresetOption.allCases.map(\.displayName)
+        S.t(.voicePresets), LightPresetOption.allCases.map(\.displayName)
       ),
       (
         "«mode»", "solid color, breathe, gradient…",
-        "Modes", LightModeOption.allCases.map(\.spokenName)
+        S.t(.voiceModes), LightModeOption.allCases.map(\.spokenName)
       ),
       (
         "on / off", "turns the strips off without unpairing",
-        "Power", LightPowerOption.allCases.map(\.rawValue)
+        S.t(.voicePower), LightPowerOption.allCases.map(\.rawValue)
       ),
     ]
 
@@ -250,15 +250,15 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
     // No handler: brightness has no spoken phrase at all, so there is nothing to open.
     let brightness = CPListItem(
-      text: "Brightness",
-      detailText: "No phrase — a number cannot appear in one. Use the Shortcuts app."
+      text: S.t(.brightness),
+      detailText: S.t(.brightnessNoPhrase)
     )
 
     return CPListTemplate(
-      title: "Voice",
+      title: S.t(.tabVoice),
       sections: [
-        CPListSection(items: rows, header: "Say “Hey Siri”, then…", sectionIndexTitle: nil),
-        CPListSection(items: [brightness], header: "Not spoken", sectionIndexTitle: nil),
+        CPListSection(items: rows, header: S.t(.saySiri), sectionIndexTitle: nil),
+        CPListSection(items: [brightness], header: S.t(.notSpoken), sectionIndexTitle: nil),
       ]
     )
   }
@@ -286,21 +286,21 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
 
   private static func controlSections() -> [CPListSection] {
     let brightness = [
-      ("Dim", "20"),
-      ("Half", "50"),
-      ("Full", "100"),
+      (S.t(.dim), "20"),
+      (S.t(.half), "50"),
+      (S.t(.full), "100"),
     ].map { label, value in
       row(title: label) { ["type": "brightness", "value": value, "area": "both"] }
     }
 
     let power = [
-      row(title: "Lights On") { ["type": "power", "value": "on"] },
-      row(title: "Lights Off") { ["type": "power", "value": "off"] },
+      row(title: S.t(.lightsOn)) { ["type": "power", "value": "on"] },
+      row(title: S.t(.lightsOff)) { ["type": "power", "value": "off"] },
     ]
 
     return [
-      CPListSection(items: brightness, header: "Brightness", sectionIndexTitle: nil),
-      CPListSection(items: power, header: "Power", sectionIndexTitle: nil),
+      CPListSection(items: brightness, header: S.t(.brightness), sectionIndexTitle: nil),
+      CPListSection(items: power, header: S.t(.power), sectionIndexTitle: nil),
     ]
   }
 

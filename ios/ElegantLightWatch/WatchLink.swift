@@ -85,7 +85,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
 
   func apply(_ preset: WatchPreset) {
     guard WCSession.default.activationState == .activated else {
-      set(failure: "Not connected to iPhone")
+      set(failure: WS.t(.notConnected))
       return
     }
 
@@ -102,7 +102,7 @@ final class WatchLink: NSObject, ObservableObject, WCSessionDelegate {
         // The phone being out of range or switched off is the whole of this case in practice,
         // and the error's own wording is not something to put in front of a driver.
         NSLog("WatchLink: preset failed — \(error.localizedDescription)")
-        self?.set(failure: "iPhone out of reach")
+        self?.set(failure: WS.t(.outOfReach))
       }
     )
   }

@@ -11,6 +11,7 @@ import {
   type ProductKey,
 } from "../billing/entitlement";
 import { isThemeFree } from "../billing/gate";
+import { t, tf } from "../i18n";
 import { BUILT_IN_THEMES } from "../themes";
 import { InteriorPreview } from "./InteriorPreview";
 
@@ -46,9 +47,17 @@ const PRIVACY_URL = `${REPO}/privacy-policy.md`;
  * the loudest thing here, and everything else subordinate to it in size and position.
  */
 const LABELS: Record<ProductKey, { title: string; period: string; detail: string }> = {
-  lifetime: { title: "Lifetime", period: "one payment", detail: "Yours permanently. Does not renew." },
-  yearly: { title: "Yearly", period: "per year", detail: "Renews yearly until canceled." },
-  monthly: { title: "Monthly", period: "per month", detail: "Renews monthly until canceled." },
+  lifetime: {
+    title: t("payLifetime"),
+    period: t("payLifetimePeriod"),
+    detail: t("payLifetimeDetail"),
+  },
+  yearly: { title: t("payYearly"), period: t("payYearlyPeriod"), detail: t("payYearlyDetail") },
+  monthly: {
+    title: t("payMonthly"),
+    period: t("payMonthlyPeriod"),
+    detail: t("payMonthlyDetail"),
+  },
 };
 
 /** Lifetime first: it is the honest pick for an app with no running costs to fund. */
@@ -62,11 +71,11 @@ const ORDER: ProductKey[] = ["lifetime", "yearly", "monthly"];
  * src/billing/gate.ts — change one and change the other.
  */
 const BENEFITS = [
-  `All ${BUILT_IN_THEMES.length} presets, set for a cabin`,
-  "Gradient, breathe, strobe and auto effects",
-  "Your own cabins, saved and recalled in one tap",
-  "A daily schedule, and the preset cycle",
-  "Siri and CarPlay, phone left in your pocket",
+  tf("payBenefitPresets", { n: BUILT_IN_THEMES.length }),
+  t("payBenefitEffects"),
+  t("payBenefitCabins"),
+  t("payBenefitSchedule"),
+  t("payBenefitSiri"),
 ];
 
 /** The presets a free install does not have, shown in turn so the preview is doing something. */
@@ -84,8 +93,8 @@ function trialSentence(trial: string, price: string): string {
   const single = period.startsWith("1 ");
 
   return single
-    ? `Your first ${period.slice(2)} is free; you are charged ${price} when it ends.`
-    : `Your first ${period} are free; you are charged ${price} when the free period ends.`;
+    ? tf("payTrialSingle", { period: period.slice(2), price })
+    : tf("payTrialPlural", { period, price });
 }
 
 type Props = {
@@ -121,7 +130,7 @@ export function Paywall({ onUnlocked, onClose }: Props) {
         if (!cancelled) {
           // An empty list rather than a spinner forever; the retry is reopening the app.
           setPrices([]);
-          setMessage("Could not reach the store. Check your connection and try again.");
+          setMessage(t("payStoreUnreachable"));
         }
       });
 
@@ -140,7 +149,7 @@ export function Paywall({ onUnlocked, onClose }: Props) {
         onUnlocked(entitlement);
         return;
       }
-      setMessage("The purchase did not complete.");
+      setMessage(t("payPurchaseIncomplete"));
     } catch {
       // Cancelling is the common case here and is not worth an error message.
       setMessage(null);
@@ -159,9 +168,9 @@ export function Paywall({ onUnlocked, onClose }: Props) {
         onUnlocked(entitlement);
         return;
       }
-      setMessage("No previous purchase found on this account.");
+      setMessage(t("payNoPrevious"));
     } catch {
-      setMessage("Could not reach the store to restore.");
+      setMessage(t("payRestoreUnreachable"));
     } finally {
       setBusy(null);
     }
@@ -191,9 +200,7 @@ export function Paywall({ onUnlocked, onClose }: Props) {
         ))}
       </View>
 
-      <Text style={styles.body}>
-        Connecting, color, brightness, power and four presets stay free.
-      </Text>
+      <Text style={styles.body}>{t("payFreeNote")}</Text>
 
       {prices === null ? (
         <ActivityIndicator style={styles.spinner} color="#7FB2FF" />
@@ -223,39 +230,34 @@ export function Paywall({ onUnlocked, onClose }: Props) {
       )}
 
       {prices !== null && ordered.length === 0 ? (
-        <Text style={styles.note}>No purchase options are available right now.</Text>
+        <Text style={styles.note}>{t("payNoOptions")}</Text>
       ) : null}
 
       {message ? <Text style={styles.note}>{message}</Text> : null}
 
       <Pressable style={styles.secondary} disabled={busy !== null} onPress={handleRestore}>
         <Text style={styles.secondaryText}>
-          {busy === "restore" ? "Restoring..." : "Restore Purchases"}
+          {busy === "restore" ? t("payRestoring") : t("restorePurchases")}
         </Text>
       </Pressable>
 
       {onClose ? (
         <Pressable style={styles.secondary} disabled={busy !== null} onPress={onClose}>
-          <Text style={styles.secondaryText}>Back to the app</Text>
+          <Text style={styles.secondaryText}>{t("payBack")}</Text>
         </Pressable>
       ) : null}
 
-      <Text style={styles.legal}>
-        Subscriptions renew automatically until canceled. Cancel any time in your account
-        settings, at least 24 hours before the period ends. Any free period is shown above when
-        your account qualifies for one, and is offered once. Lifetime is a single payment and
-        does not renew.
-      </Text>
+      <Text style={styles.legal}>{t("payLegal")}</Text>
 
       <View style={styles.links}>
         <Pressable onPress={() => void Linking.openURL(TERMS_URL)}>
-          <Text style={styles.link}>Terms</Text>
+          <Text style={styles.link}>{t("payTerms")}</Text>
         </Pressable>
         <Pressable onPress={() => void Linking.openURL(PRIVACY_URL)}>
-          <Text style={styles.link}>Privacy</Text>
+          <Text style={styles.link}>{t("payPrivacy")}</Text>
         </Pressable>
         <Pressable onPress={() => void Linking.openURL(MANAGE_URL)}>
-          <Text style={styles.link}>Manage</Text>
+          <Text style={styles.link}>{t("manage")}</Text>
         </Pressable>
       </View>
     </ScrollView>
